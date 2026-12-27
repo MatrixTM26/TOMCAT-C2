@@ -25,10 +25,12 @@ public class shell {
                 try {
                     p.exitValue();
                     break;
-                } catch (Exception e) {}
+                } catch (Exception e) {
+                }
             }
             p.destroy();
             s.close();
-        } catch (Exception e) {}
+        } catch (Exception e) {
+        }
     }
 }

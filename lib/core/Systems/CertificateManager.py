@@ -23,7 +23,6 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.backends import default_backend
 from datetime import datetime, timedelta
 
-
 """
 Certificate Manager for mTLS Communication
 - Generates CA (Certificate Authority)
@@ -61,30 +60,18 @@ class CertificateManager:
             json.dump(self.Metadata, f, indent=4)
 
     def GeneratePrivateKey(self, KeySize=4096):
-        return rsa.generate_private_key(
-            public_exponent=65537, key_size=KeySize, backend=default_backend()
-        )
+        return rsa.generate_private_key(public_exponent=65537, key_size=KeySize, backend=default_backend())
 
     def SavePrivateKey(self, Key, Path, Password=None):
         encryption = serialization.NoEncryption()
         if Password:
             encryption = serialization.BestAvailableEncryption(Password.encode())
         with open(Path, "wb") as f:
-            f.write(
-                Key.private_bytes(
-                    encoding=serialization.Encoding.PEM,
-                    format=serialization.PrivateFormat.TraditionalOpenSSL,
-                    encryption_algorithm=encryption,
-                )
-            )
+            f.write(Key.private_bytes(encoding=serialization.Encoding.PEM, format=serialization.PrivateFormat.TraditionalOpenSSL, encryption_algorithm=encryption))
 
     def LoadPrivateKey(self, Path, Password=None):
         with open(Path, "rb") as f:
-            return serialization.load_pem_private_key(
-                f.read(),
-                password=Password.encode() if Password else None,
-                backend=default_backend(),
-            )
+            return serialization.load_pem_private_key(f.read(), password=Password.encode() if Password else None, backend=default_backend())
 
     def SaveCertificate(self, Cert, Path):
         with open(Path, "wb") as f:
@@ -95,63 +82,15 @@ class CertificateManager:
             return x509.load_pem_x509_certificate(f.read(), default_backend())
 
     def CreateCA(self, Force=False):
-        if (
-            os.path.exists(self.CAKeyPath)
-            and os.path.exists(self.CACertPath)
-            and not Force
-        ):
+        if os.path.exists(self.CAKeyPath) and os.path.exists(self.CACertPath) and not Force:
             StrObject.Messages("Loading Existing CA")
             self.CAKey = self.LoadPrivateKey(self.CAKeyPath)
             self.CACert = self.LoadCertificate(self.CACertPath)
             return True
         StrObject.Messages("Generating Certificate Authority")
         self.CAKey = self.GeneratePrivateKey(4096)
-        subject = issuer = x509.Name(
-            [
-                x509.NameAttribute(NameOID.COUNTRY_NAME, "US"),
-                x509.NameAttribute(NameOID.STATE_OR_PROVINCE_NAME, "Cybertron"),
-                x509.NameAttribute(NameOID.LOCALITY_NAME, "Dark Net"),
-                x509.NameAttribute(
-                    NameOID.ORGANIZATION_NAME, "TOMCAT C2 Frameworks V2"
-                ),
-                x509.NameAttribute(
-                    NameOID.ORGANIZATIONAL_UNIT_NAME, "Man In The Matrix"
-                ),
-                x509.NameAttribute(NameOID.COMMON_NAME, "TOMCAT C2 Root CA"),
-            ]
-        )
-        self.CACert = (
-            x509.CertificateBuilder()
-            .subject_name(subject)
-            .issuer_name(issuer)
-            .public_key(self.CAKey.public_key())
-            .serial_number(x509.random_serial_number())
-            .not_valid_before(datetime.utcnow())
-            .not_valid_after(datetime.utcnow() + timedelta(days=3650))
-            .add_extension(
-                x509.BasicConstraints(ca=True, path_length=None),
-                critical=True,
-            )
-            .add_extension(
-                x509.KeyUsage(
-                    digital_signature=True,
-                    key_cert_sign=True,
-                    crl_sign=True,
-                    key_encipherment=False,
-                    content_commitment=False,
-                    data_encipherment=False,
-                    key_agreement=False,
-                    encipher_only=False,
-                    decipher_only=False,
-                ),
-                critical=True,
-            )
-            .add_extension(
-                x509.SubjectKeyIdentifier.from_public_key(self.CAKey.public_key()),
-                critical=False,
-            )
-            .sign(self.CAKey, hashes.SHA256(), default_backend())
-        )
+        subject = issuer = x509.Name([x509.NameAttribute(NameOID.COUNTRY_NAME, "US"), x509.NameAttribute(NameOID.STATE_OR_PROVINCE_NAME, "Cybertron"), x509.NameAttribute(NameOID.LOCALITY_NAME, "Dark Net"), x509.NameAttribute(NameOID.ORGANIZATION_NAME, "TOMCAT C2 Frameworks V2"), x509.NameAttribute(NameOID.ORGANIZATIONAL_UNIT_NAME, "Man In The Matrix"), x509.NameAttribute(NameOID.COMMON_NAME, "TOMCAT C2 Root CA")])
+        self.CACert = x509.CertificateBuilder().subject_name(subject).issuer_name(issuer).public_key(self.CAKey.public_key()).serial_number(x509.random_serial_number()).not_valid_before(datetime.utcnow()).not_valid_after(datetime.utcnow() + timedelta(days=3650)).add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True).add_extension(x509.KeyUsage(digital_signature=True, key_cert_sign=True, crl_sign=True, key_encipherment=False, content_commitment=False, data_encipherment=False, key_agreement=False, encipher_only=False, decipher_only=False), critical=True).add_extension(x509.SubjectKeyIdentifier.from_public_key(self.CAKey.public_key()), critical=False).sign(self.CAKey, hashes.SHA256(), default_backend())
         self.SavePrivateKey(self.CAKey, self.CAKeyPath)
         self.SaveCertificate(self.CACert, self.CACertPath)
         self.Metadata["CACreated"] = datetime.utcnow().isoformat()
@@ -162,11 +101,7 @@ class CertificateManager:
         return True
 
     def CreateServerCertificate(self, ServerHost="0.0.0.0", Force=False):
-        if (
-            os.path.exists(self.ServerKeyPath)
-            and os.path.exists(self.ServerCertPath)
-            and not Force
-        ):
+        if os.path.exists(self.ServerKeyPath) and os.path.exists(self.ServerCertPath) and not Force:
             StrObject.Messages("Loading Existing Server Certificate")
             self.ServerKey = self.LoadPrivateKey(self.ServerKeyPath)
             self.ServerCert = self.LoadCertificate(self.ServerCertPath)
@@ -176,23 +111,8 @@ class CertificateManager:
             self.CreateCA()
         StrObject.Messages("Generating Server Certificate")
         self.ServerKey = self.GeneratePrivateKey(2048)
-        subject = x509.Name(
-            [
-                x509.NameAttribute(NameOID.COUNTRY_NAME, "US"),
-                x509.NameAttribute(NameOID.STATE_OR_PROVINCE_NAME, "Cybertron"),
-                x509.NameAttribute(NameOID.LOCALITY_NAME, "Dark Net"),
-                x509.NameAttribute(NameOID.ORGANIZATION_NAME, "TOMCAT C2 Frameworks"),
-                x509.NameAttribute(
-                    NameOID.ORGANIZATIONAL_UNIT_NAME, "Man In The Matrix"
-                ),
-                x509.NameAttribute(NameOID.COMMON_NAME, "TOMCAT C2 Server"),
-            ]
-        )
-        san_list = [
-            x509.DNSName("localhost"),
-            x509.DNSName("*.tomcat.local"),
-            x509.IPAddress(__import__("ipaddress").IPv4Address("127.0.0.1")),
-        ]
+        subject = x509.Name([x509.NameAttribute(NameOID.COUNTRY_NAME, "US"), x509.NameAttribute(NameOID.STATE_OR_PROVINCE_NAME, "Cybertron"), x509.NameAttribute(NameOID.LOCALITY_NAME, "Dark Net"), x509.NameAttribute(NameOID.ORGANIZATION_NAME, "TOMCAT C2 Frameworks"), x509.NameAttribute(NameOID.ORGANIZATIONAL_UNIT_NAME, "Man In The Matrix"), x509.NameAttribute(NameOID.COMMON_NAME, "TOMCAT C2 Server")])
+        san_list = [x509.DNSName("localhost"), x509.DNSName("*.tomcat.local"), x509.IPAddress(__import__("ipaddress").IPv4Address("127.0.0.1"))]
         try:
             import ipaddress
 
@@ -209,46 +129,12 @@ class CertificateManager:
             .serial_number(x509.random_serial_number())
             .not_valid_before(datetime.utcnow())
             .not_valid_after(datetime.utcnow() + timedelta(days=365))
-            .add_extension(
-                x509.BasicConstraints(ca=False, path_length=None),
-                critical=True,
-            )
-            .add_extension(
-                x509.KeyUsage(
-                    digital_signature=True,
-                    key_encipherment=True,
-                    key_cert_sign=False,
-                    crl_sign=False,
-                    content_commitment=False,
-                    data_encipherment=False,
-                    key_agreement=False,
-                    encipher_only=False,
-                    decipher_only=False,
-                ),
-                critical=True,
-            )
-            .add_extension(
-                x509.ExtendedKeyUsage(
-                    [
-                        ExtendedKeyUsageOID.SERVER_AUTH,
-                    ]
-                ),
-                critical=True,
-            )
-            .add_extension(
-                x509.SubjectAlternativeName(san_list),
-                critical=False,
-            )
-            .add_extension(
-                x509.SubjectKeyIdentifier.from_public_key(self.ServerKey.public_key()),
-                critical=False,
-            )
-            .add_extension(
-                x509.AuthorityKeyIdentifier.from_issuer_public_key(
-                    self.CAKey.public_key()
-                ),
-                critical=False,
-            )
+            .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+            .add_extension(x509.KeyUsage(digital_signature=True, key_encipherment=True, key_cert_sign=False, crl_sign=False, content_commitment=False, data_encipherment=False, key_agreement=False, encipher_only=False, decipher_only=False), critical=True)
+            .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=True)
+            .add_extension(x509.SubjectAlternativeName(san_list), critical=False)
+            .add_extension(x509.SubjectKeyIdentifier.from_public_key(self.ServerKey.public_key()), critical=False)
+            .add_extension(x509.AuthorityKeyIdentifier.from_issuer_public_key(self.CAKey.public_key()), critical=False)
             .sign(self.CAKey, hashes.SHA256(), default_backend())
         )
         self.SavePrivateKey(self.ServerKey, self.ServerKeyPath)
@@ -275,70 +161,11 @@ class CertificateManager:
             return ClientKeyPath, ClientCertPath, self.CACertPath
         StrObject.Messages(f"Generating Client Certificate: {ClientName}")
         ClientKey = self.GeneratePrivateKey(2048)
-        subject = x509.Name(
-            [
-                x509.NameAttribute(NameOID.COUNTRY_NAME, "US"),
-                x509.NameAttribute(NameOID.STATE_OR_PROVINCE_NAME, "Cybertron"),
-                x509.NameAttribute(NameOID.LOCALITY_NAME, "Dark Net"),
-                x509.NameAttribute(NameOID.ORGANIZATION_NAME, "TOMCAT C2 Frameworks"),
-                x509.NameAttribute(NameOID.ORGANIZATIONAL_UNIT_NAME, "C2 Agents"),
-                x509.NameAttribute(NameOID.COMMON_NAME, ClientName),
-            ]
-        )
-        ClientCert = (
-            x509.CertificateBuilder()
-            .subject_name(subject)
-            .issuer_name(self.CACert.subject)
-            .public_key(ClientKey.public_key())
-            .serial_number(x509.random_serial_number())
-            .not_valid_before(datetime.utcnow())
-            .not_valid_after(datetime.utcnow() + timedelta(days=ValidDays))
-            .add_extension(
-                x509.BasicConstraints(ca=False, path_length=None),
-                critical=True,
-            )
-            .add_extension(
-                x509.KeyUsage(
-                    digital_signature=True,
-                    key_encipherment=True,
-                    key_cert_sign=False,
-                    crl_sign=False,
-                    content_commitment=False,
-                    data_encipherment=False,
-                    key_agreement=False,
-                    encipher_only=False,
-                    decipher_only=False,
-                ),
-                critical=True,
-            )
-            .add_extension(
-                x509.ExtendedKeyUsage(
-                    [
-                        ExtendedKeyUsageOID.CLIENT_AUTH,
-                    ]
-                ),
-                critical=True,
-            )
-            .add_extension(
-                x509.SubjectKeyIdentifier.from_public_key(ClientKey.public_key()),
-                critical=False,
-            )
-            .add_extension(
-                x509.AuthorityKeyIdentifier.from_issuer_public_key(
-                    self.CAKey.public_key()
-                ),
-                critical=False,
-            )
-            .sign(self.CAKey, hashes.SHA256(), default_backend())
-        )
+        subject = x509.Name([x509.NameAttribute(NameOID.COUNTRY_NAME, "US"), x509.NameAttribute(NameOID.STATE_OR_PROVINCE_NAME, "Cybertron"), x509.NameAttribute(NameOID.LOCALITY_NAME, "Dark Net"), x509.NameAttribute(NameOID.ORGANIZATION_NAME, "TOMCAT C2 Frameworks"), x509.NameAttribute(NameOID.ORGANIZATIONAL_UNIT_NAME, "C2 Agents"), x509.NameAttribute(NameOID.COMMON_NAME, ClientName)])
+        ClientCert = x509.CertificateBuilder().subject_name(subject).issuer_name(self.CACert.subject).public_key(ClientKey.public_key()).serial_number(x509.random_serial_number()).not_valid_before(datetime.utcnow()).not_valid_after(datetime.utcnow() + timedelta(days=ValidDays)).add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True).add_extension(x509.KeyUsage(digital_signature=True, key_encipherment=True, key_cert_sign=False, crl_sign=False, content_commitment=False, data_encipherment=False, key_agreement=False, encipher_only=False, decipher_only=False), critical=True).add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.CLIENT_AUTH]), critical=True).add_extension(x509.SubjectKeyIdentifier.from_public_key(ClientKey.public_key()), critical=False).add_extension(x509.AuthorityKeyIdentifier.from_issuer_public_key(self.CAKey.public_key()), critical=False).sign(self.CAKey, hashes.SHA256(), default_backend())
         self.SavePrivateKey(ClientKey, ClientKeyPath)
         self.SaveCertificate(ClientCert, ClientCertPath)
-        self.Metadata["AgentTCF"][ClientName] = {
-            "Created": datetime.utcnow().isoformat(),
-            "ValidDays": ValidDays,
-            "KeyPath": ClientKeyPath,
-            "CertPath": ClientCertPath,
-        }
+        self.Metadata["AgentTCF"][ClientName] = {"Created": datetime.utcnow().isoformat(), "ValidDays": ValidDays, "KeyPath": ClientKeyPath, "CertPath": ClientCertPath}
         self.SaveMetadata()
         StrObject.Messages("Client Certificate Created Successfully!")
         StrObject.Messages(f"{TMColor.brightGreen} Client ID: {ClientName}")
@@ -354,11 +181,7 @@ class CertificateManager:
         return True
 
     def GetServerFiles(self):
-        return {
-            "key": self.ServerKeyPath,
-            "cert": self.ServerCertPath,
-            "ca": self.CACertPath,
-        }
+        return {"key": self.ServerKeyPath, "cert": self.ServerCertPath, "ca": self.CACertPath}
 
     def ListClients(self):
         return self.Metadata.get("AgentTCF", {})
@@ -398,9 +221,7 @@ if __name__ == "__main__":
             if len(sys.argv) > 2:
                 CertManager.RevokeClient(sys.argv[2])
             else:
-                StrObject.Messages(
-                    "[!] Usage: python CertificateManager.py revoke <client-name>",
-                )
+                StrObject.Messages("[!] Usage: python CertificateManager.py revoke <client-name>")
         else:
             StrObject.Messages("Usage:")
             StrObject.Messages("    python3 CertificateManager.py init [server-host]")

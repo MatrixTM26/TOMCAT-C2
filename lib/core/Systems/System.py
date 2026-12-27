@@ -71,8 +71,4 @@ class Processing:
             import cryptography
             import flask
         except Exception:
-            os.system(
-                "pip install pysocks cryptography tkinter flask"
-                if os.name == "nt"
-                else "pip install pysocks cryptography tkinter flask --break-system-packages"
-            )
+            os.system("pip install pysocks cryptography tkinter flask" if os.name == "nt" else "pip install pysocks cryptography tkinter flask --break-system-packages")

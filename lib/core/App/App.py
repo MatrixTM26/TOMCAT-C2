@@ -25,19 +25,13 @@ class TOMCATC2APP:
     def __init__(self):
         import os
 
-        BaseDir = os.path.dirname(
-            os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        )
+        BaseDir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         TemplateDir = os.path.join(BaseDir, "lib", "config", "templates")
         StaticDir = os.path.join(BaseDir, "lib", "config", "static")
         if not os.path.exists(TemplateDir):
             TemplateDir = os.path.join(BaseDir, "config", "templates")
             StaticDir = os.path.join(BaseDir, "config", "static")
-        self.App = Flask(
-            __name__,
-            template_folder=TemplateDir,
-            static_folder=StaticDir,
-        )
+        self.App = Flask(__name__, template_folder=TemplateDir, static_folder=StaticDir)
         self.App.config["SECRET_KEY"] = "VE9NQ0FULUMyLUZyYW1ld29ya3MtVjIK"
         self.Server = None
         self.ServerStartTime = None
@@ -57,26 +51,12 @@ class TOMCATC2APP:
                 if hasattr(self.Server, "GetSessionStats"):
                     Stats = self.Server.GetSessionStats()
                     AgentCount = Stats["Total"]
-                    SessionBreakdown = {
-                        "TOMCAT": Stats.get("TOMCAT", 0),
-                        "Meterpreter": Stats.get("Meterpreter", 0),
-                        "ReverseShell": Stats.get("ReverseShell", 0),
-                    }
+                    SessionBreakdown = {"TOMCAT": Stats.get("TOMCAT", 0), "Meterpreter": Stats.get("Meterpreter", 0), "ReverseShell": Stats.get("ReverseShell", 0)}
                 else:
                     AgentCount = len(self.Server.Agents)
                     SessionBreakdown = None
-                UseMeterpreterMode = (
-                    os.environ.get("TOMCAT_METERPRETER_MODE", "0") == "1"
-                )
-                response = {
-                    "Status": "Online",
-                    "Host": self.Server.Host,
-                    "Port": self.Server.Port,
-                    "Uptime": Uptime,
-                    "Agents": AgentCount,
-                    "Timestamp": time(),
-                    "MeterpreterMode": UseMeterpreterMode,
-                }
+                UseMeterpreterMode = os.environ.get("TOMCAT_METERPRETER_MODE", "0") == "1"
+                response = {"Status": "Online", "Host": self.Server.Host, "Port": self.Server.Port, "Uptime": Uptime, "Agents": AgentCount, "Timestamp": time(), "MeterpreterMode": UseMeterpreterMode}
                 if not UseMeterpreterMode:
                     response["Key"] = self.Server.Crypto.GetKey().decode()
                 else:
@@ -93,42 +73,10 @@ class TOMCATC2APP:
                 if hasattr(self.Server, "GetSessions"):
                     Sessions = self.Server.GetSessions()
                     for Session in Sessions:
-                        Agents.append(
-                            {
-                                "ID": Session["ID"],
-                                "Address": f"{Session['Address'][0]}:{Session['Address'][1]}",
-                                "OS": Session["OS"],
-                                "Hostname": Session["Hostname"],
-                                "User": Session["User"],
-                                "Arch": Session["Arch"],
-                                "AgentIP": Session.get("AgentIP", "N/A"),
-                                "AgentName": Session.get(
-                                    "AgentName", f"AGENT-{Session['ID']}"
-                                ),
-                                "JoinedAt": Session["JoinedAt"],
-                                "Type": Session.get("Type", "TOMCAT"),
-                                "ShellMode": Session.get("ShellMode", "Standard"),
-                            }
-                        )
+                        Agents.append({"ID": Session["ID"], "Address": f"{Session['Address'][0]}:{Session['Address'][1]}", "OS": Session["OS"], "Hostname": Session["Hostname"], "User": Session["User"], "Arch": Session["Arch"], "AgentIP": Session.get("AgentIP", "N/A"), "AgentName": Session.get("AgentName", f"AGENT-{Session['ID']}"), "JoinedAt": Session["JoinedAt"], "Type": Session.get("Type", "TOMCAT"), "ShellMode": Session.get("ShellMode", "Standard")})
                 else:
                     for Agent in self.Server.GetAgents():
-                        Agents.append(
-                            {
-                                "ID": Agent["ID"],
-                                "Address": f"{Agent['Address'][0]}:{Agent['Address'][1]}",
-                                "OS": Agent["OS"],
-                                "Hostname": Agent["Hostname"],
-                                "User": Agent["User"],
-                                "Arch": Agent["Arch"],
-                                "AgentIP": Agent.get("AgentIP", "N/A"),
-                                "AgentName": Agent.get(
-                                    "AgentName", f"AGENT-{Agent['ID']}"
-                                ),
-                                "JoinedAt": Agent["JoinedAt"],
-                                "Type": "TOMCAT",
-                                "ShellMode": "Standard",
-                            }
-                        )
+                        Agents.append({"ID": Agent["ID"], "Address": f"{Agent['Address'][0]}:{Agent['Address'][1]}", "OS": Agent["OS"], "Hostname": Agent["Hostname"], "User": Agent["User"], "Arch": Agent["Arch"], "AgentIP": Agent.get("AgentIP", "N/A"), "AgentName": Agent.get("AgentName", f"AGENT-{Agent['ID']}"), "JoinedAt": Agent["JoinedAt"], "Type": "TOMCAT", "ShellMode": "Standard"})
                 return jsonify({"Agents": Agents})
             return jsonify({"Agents": []})
 
@@ -153,9 +101,7 @@ class TOMCATC2APP:
             if UseMeterpreterMode:
                 from lib.core.Systems.MultiProtocolServer import MultiProtocolServer
 
-                self.Server = MultiProtocolServer(
-                    Host, Port, UseMTLS=UseMTLS, MeterpreterMode=True
-                )
+                self.Server = MultiProtocolServer(Host, Port, UseMTLS=UseMTLS, MeterpreterMode=True)
             else:
                 from lib.core.Systems.Server import TOMCATC2SERVER
 
@@ -164,38 +110,19 @@ class TOMCATC2APP:
             Success, Message = self.Server.StartServer()
             if Success:
                 self.ServerStartTime = time()
-                StrObject.Animation(
-                    f"{TMColor.green}[{TMColor.cyan}DEBUG{TMColor.green}] {TMColor.green}] Server Started At Timestamp: {self.ServerStartTime}",
-                    delay=0.001,
-                )
-                StrObject.Animation(
-                    f"{TMColor.green}[{TMColor.cyan}DEBUG{TMColor.green}] {TMColor.green}] Current Time: {time()}",
-                    delay=0.001,
-                )
+                StrObject.Animation(f"{TMColor.green}[{TMColor.cyan}DEBUG{TMColor.green}] {TMColor.green}] Server Started At Timestamp: {self.ServerStartTime}", delay=0.001)
+                StrObject.Animation(f"{TMColor.green}[{TMColor.cyan}DEBUG{TMColor.green}] {TMColor.green}] Current Time: {time()}", delay=0.001)
                 self.AddLog(f"[+] {Message}")
                 if UseMeterpreterMode:
                     self.AddLog("[+] Mode: Multi-Protocol")
-                    self.AddLog(
-                        "[+] Accepts: TOMCAT Agents, Meterpreter Sessions, Reverse Shells"
-                    )
+                    self.AddLog("[+] Accepts: TOMCAT Agents, Meterpreter Sessions, Reverse Shells")
                 else:
-                    self.AddLog(
-                        f"[+] Session Key: {self.Server.Crypto.GetKey().decode()}"
-                    )
+                    self.AddLog(f"[+] Session Key: {self.Server.Crypto.GetKey().decode()}")
                 if UseMTLS:
                     self.AddLog("[+] Security: MTLS Enabled")
-                AcceptThread = threading.Thread(
-                    target=self.Server.AcceptConnections, daemon=True
-                )
+                AcceptThread = threading.Thread(target=self.Server.AcceptConnections, daemon=True)
                 AcceptThread.start()
-                response = {
-                    "Success": True,
-                    "Message": Message,
-                    "Host": Host,
-                    "Port": Port,
-                    "MTLSEnabled": UseMTLS,
-                    "MeterpreterMode": UseMeterpreterMode,
-                }
+                response = {"Success": True, "Message": Message, "Host": Host, "Port": Port, "MTLSEnabled": UseMTLS, "MeterpreterMode": UseMeterpreterMode}
                 if not UseMeterpreterMode:
                     response["Key"] = self.Server.Crypto.GetKey().decode()
                 else:
@@ -223,9 +150,7 @@ class TOMCATC2APP:
             if not self.Server or not self.Server.Running:
                 return jsonify({"Success": False, "Output": "Server Not Running"})
             if not AgentId or not Command:
-                return jsonify(
-                    {"Success": False, "Output": "Missing Agent ID Or Command"}
-                )
+                return jsonify({"Success": False, "Output": "Missing Agent ID Or Command"})
             self.AddLog(f"[+] Agent {AgentId} | Executing: {Command}")
             Success, Output = self.Server.ExecuteCommand(int(AgentId), Command)
             if Success:
@@ -254,9 +179,7 @@ class TOMCATC2APP:
                 LogMessage += "    Security: RAW (No encryption)\n"
             self.AddLog(LogMessage)
         elif EventType == "AgentDisconnected":
-            self.AddLog(
-                f"[!] Session Disconnected\n    ID: {Data['ID']}\n    Reason: {Data.get('Reason', 'Unknown')}\n"
-            )
+            self.AddLog(f"[!] Session Disconnected\n    ID: {Data['ID']}\n    Reason: {Data.get('Reason', 'Unknown')}\n")
         elif EventType == "ServerStarted":
             pass
         elif EventType == "Error":

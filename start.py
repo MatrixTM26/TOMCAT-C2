@@ -31,40 +31,22 @@ def InitCertificates(Host="0.0.0.0"):
         StrObject.Messages("Certificate Infrastructure Ready!")
         StrObject.Messages(f"Certificates Stored In: {CertManager.CertsDir}")
         StrObject.Messages("Files created:")
-        StrObject.Messages(
-            f"{TMColor.brightGreen}- {CertManager.CAKeyPath} (CA Private Key)"
-        )
-        StrObject.Messages(
-            f"{TMColor.brightGreen}- {CertManager.CACertPath} (CA Certificate)"
-        )
-        StrObject.Messages(
-            f"{TMColor.brightGreen}- {CertManager.ServerKeyPath} (Server Key)"
-        )
-        StrObject.Messages(
-            f"{TMColor.brightGreen}- {CertManager.ServerCertPath} (Server Cert)"
-        )
+        StrObject.Messages(f"{TMColor.brightGreen}- {CertManager.CAKeyPath} (CA Private Key)")
+        StrObject.Messages(f"{TMColor.brightGreen}- {CertManager.CACertPath} (CA Certificate)")
+        StrObject.Messages(f"{TMColor.brightGreen}- {CertManager.ServerKeyPath} (Server Key)")
+        StrObject.Messages(f"{TMColor.brightGreen}- {CertManager.ServerCertPath} (Server Cert)")
         StrObject.Messages("Next Steps:")
         StrObject.Messages("   1. Generate agent certificates:")
         StrObject.Messages("       python3 start.py -a <agent-id>")
         StrObject.Messages("   2. Start server with MTLS:")
         StrObject.Messages("       python3 start.py --mtls")
     except ImportError:
-        StrObject.Warnings(
-            "Missing Modules: cryptography. Install With: pip install cryptography"
-        )
+        StrObject.Warnings("Missing Modules: cryptography. Install With: pip install cryptography")
     except Exception as e:
         StrObject.Error(e)
 
 
-def GenerateAgentCert(
-    AgentID,
-    UseRawName=False,
-    ServerHost="0.0.0.0",
-    ServerPort=4444,
-    UseMTLS=False,
-    AddPersistence=False,
-    HideConsole=False,
-):
+def GenerateAgentCert(AgentID, UseRawName=False, ServerHost="0.0.0.0", ServerPort=4444, UseMTLS=False, AddPersistence=False, HideConsole=False):
     try:
         from lib.core.Systems.CertificateManager import CertificateManager
         import shutil
@@ -74,9 +56,7 @@ def GenerateAgentCert(
         if not os.path.exists(CertManager.CACertPath):
             StrObject.Warnings("CA Not Found. Run: python3 start.py --init-certs")
             return
-        ClientKeyPath, ClientCertPath, CACertPath = CertManager.CreateClientCertificate(
-            AgentID, UseRawName=UseRawName
-        )
+        ClientKeyPath, ClientCertPath, CACertPath = CertManager.CreateClientCertificate(AgentID, UseRawName=UseRawName)
         AgentName = AgentID if UseRawName else f"agent-{AgentID}"
         DeployDir = f"IMPLANT/{AgentName.upper()}"
         os.makedirs(DeployDir, exist_ok=True)
@@ -85,14 +65,7 @@ def GenerateAgentCert(
         shutil.copy(CACertPath, os.path.join(DeployDir, "ca-cert.pem"))
         AgentScriptPath = os.path.join(DeployDir, "tomcatv2a.py")
         shutil.copy("AGENT/tomcatv2a.py", AgentScriptPath)
-        ConfigureAgentScript(
-            AgentScriptPath,
-            ServerHost,
-            ServerPort,
-            UseMTLS,
-            AddPersistence,
-            HideConsole,
-        )
+        ConfigureAgentScript(AgentScriptPath, ServerHost, ServerPort, UseMTLS, AddPersistence, HideConsole)
         with open(os.path.join(DeployDir, "README.txt"), "w") as f:
             f.write(f"TOMCAT C2 Agent - {AgentName}")
             f.write("Configuration:")
@@ -128,24 +101,16 @@ def GenerateAgentCert(
         StrObject.Messages(f"Deployment Package: {DeployDir}")
         StrObject.Messages(f"Server: {ServerHost}:{ServerPort}")
         StrObject.Messages(f"MTLS: {'ENABLED' if UseMTLS else 'DISABLED'}")
-        StrObject.Messages(
-            f"Persistence: {'ENABLED' if AddPersistence else 'DISABLED'}"
-        )
-        StrObject.Messages(
-            f"Hide Process Console: {'ENABLED' if HideConsole else 'DISABLED'}"
-        )
+        StrObject.Messages(f"Persistence: {'ENABLED' if AddPersistence else 'DISABLED'}")
+        StrObject.Messages(f"Hide Process Console: {'ENABLED' if HideConsole else 'DISABLED'}")
         StrObject.Messages("Agent Is Pre-Configured And Ready To Deploy")
     except ImportError:
-        StrObject.Warnings(
-            "Missing Modules: cryptography. Install With: pip install cryptography"
-        )
+        StrObject.Warnings("Missing Modules: cryptography. Install With: pip install cryptography")
     except Exception as e:
         StrObject.Error(e)
 
 
-def ConfigureAgentScript(
-    ScriptPath, ServerHost, ServerPort, UseMTLS, AddPersistence=False, HideConsole=False
-):
+def ConfigureAgentScript(ScriptPath, ServerHost, ServerPort, UseMTLS, AddPersistence=False, HideConsole=False):
     with open(ScriptPath, "r") as f:
         Content = f.read()
     Content = Content.replace('ServerHost = "0.0.0.0"', f'ServerHost = "{ServerHost}"')
@@ -153,12 +118,8 @@ def ConfigureAgentScript(
     Content = Content.replace("UseMTLS = False", f"UseMTLS = {UseMTLS}")
     Content = Content.replace("UseMTLS = True", f"UseMTLS = {UseMTLS}")
     if "AddPersistence" in Content:
-        Content = Content.replace(
-            "AddPersistence = False", f"AddPersistence = {AddPersistence}"
-        )
-        Content = Content.replace(
-            "AddPersistence = True", f"AddPersistence = {AddPersistence}"
-        )
+        Content = Content.replace("AddPersistence = False", f"AddPersistence = {AddPersistence}")
+        Content = Content.replace("AddPersistence = True", f"AddPersistence = {AddPersistence}")
     if "HideConsole" in Content:
         Content = Content.replace("HideConsole = False", f"HideConsole = {HideConsole}")
         Content = Content.replace("HideConsole = True", f"HideConsole = {HideConsole}")
@@ -166,15 +127,7 @@ def ConfigureAgentScript(
         f.write(Content)
 
 
-def GenerateMultipleAgents(
-    Count,
-    Prefix="Agent",
-    ServerHost="0.0.0.0",
-    ServerPort=4444,
-    UseMTLS=False,
-    AddPersistence=False,
-    HideConsole=False,
-):
+def GenerateMultipleAgents(Count, Prefix="Agent", ServerHost="0.0.0.0", ServerPort=4444, UseMTLS=False, AddPersistence=False, HideConsole=False):
     try:
         from lib.core.Systems.CertificateManager import CertificateManager
         import shutil
@@ -189,9 +142,7 @@ def GenerateMultipleAgents(
             try:
                 AgentName = f"{Prefix}-{i:03d}"
                 StrObject.Messages(f"[{i}/{Count}] Generating: {AgentName}")
-                ClientKeyPath, ClientCertPath, CACertPath = (
-                    CertManager.CreateClientCertificate(AgentName, UseRawName=True)
-                )
+                ClientKeyPath, ClientCertPath, CACertPath = CertManager.CreateClientCertificate(AgentName, UseRawName=True)
                 DeployDir = f"IMPLANT/{AgentName.upper()}"
                 os.makedirs(DeployDir, exist_ok=True)
                 shutil.copy(ClientKeyPath, os.path.join(DeployDir, "agent-key.pem"))
@@ -199,14 +150,7 @@ def GenerateMultipleAgents(
                 shutil.copy(CACertPath, os.path.join(DeployDir, "ca-cert.pem"))
                 AgentScriptPath = os.path.join(DeployDir, "tomcatv2a.py")
                 shutil.copy("AGENT/tomcatv2a.py", AgentScriptPath)
-                ConfigureAgentScript(
-                    AgentScriptPath,
-                    ServerHost,
-                    ServerPort,
-                    UseMTLS,
-                    AddPersistence,
-                    HideConsole,
-                )
+                ConfigureAgentScript(AgentScriptPath, ServerHost, ServerPort, UseMTLS, AddPersistence, HideConsole)
                 with open(os.path.join(DeployDir, "README.txt"), "w") as f:
                     f.write(f"TOMCAT C2 Agent - {AgentName}")
                     f.write(f"Agent ID: {AgentName}")
@@ -215,12 +159,8 @@ def GenerateMultipleAgents(
                     f.write(f"- Server Host: {ServerHost}")
                     f.write(f"- Server Port: {ServerPort}")
                     f.write(f"- MTLS Mode: {'ENABLED' if UseMTLS else 'DISABLED'}")
-                    f.write(
-                        f"- Persistence: {'ENABLED' if AddPersistence else 'DISABLED'}"
-                    )
-                    f.write(
-                        f"- Hide Console: {'ENABLED' if HideConsole else 'DISABLED'}"
-                    )
+                    f.write(f"- Persistence: {'ENABLED' if AddPersistence else 'DISABLED'}")
+                    f.write(f"- Hide Console: {'ENABLED' if HideConsole else 'DISABLED'}")
                     f.write("Files:")
                     f.write("- agent-key.pem     (Keep Secure!)")
                     f.write("- agent-cert.pem    (Certificate)")
@@ -252,17 +192,11 @@ def GenerateMultipleAgents(
         StrObject.Messages("Deployment Packages: IMPLANT/")
         StrObject.Messages(f"Server: {ServerHost}:{ServerPort}")
         StrObject.Messages(f"MTLS: {'ENABLED' if UseMTLS else 'DISABLED'}")
-        StrObject.Messages(
-            f"Persistence: {'ENABLED' if AddPersistence else 'DISABLED'}"
-        )
-        StrObject.Messages(
-            f"Hide Process Console: {'ENABLED' if HideConsole else 'DISABLED'}"
-        )
+        StrObject.Messages(f"Persistence: {'ENABLED' if AddPersistence else 'DISABLED'}")
+        StrObject.Messages(f"Hide Process Console: {'ENABLED' if HideConsole else 'DISABLED'}")
         StrObject.Messages("Agent Is Pre-Configured And Ready To Deploy")
     except ImportError:
-        StrObject.Warnings(
-            "Missing Modules: cryptography. Install With: pip install cryptography"
-        )
+        StrObject.Warnings("Missing Modules: cryptography. Install With: pip install cryptography")
     except Exception as e:
         StrObject.Error(e)
 
@@ -282,13 +216,9 @@ def ListAgents():
             for Name, Info in Clients.items():
                 StrObject.Messages(f"{TMColor.brightGreen} Agent   : {Name}")
                 StrObject.Messages(f"{TMColor.brightGreen} Created : {Info['Created']}")
-                StrObject.Messages(
-                    f"{TMColor.brightGreen} Valid   : {Info['ValidDays']} Days{TMColor.reset}\n",
-                )
+                StrObject.Messages(f"{TMColor.brightGreen} Valid   : {Info['ValidDays']} Days{TMColor.reset}\n")
     except ImportError:
-        StrObject.Warnings(
-            "Missing Modules: cryptography. Install With: pip install cryptography"
-        )
+        StrObject.Warnings("Missing Modules: cryptography. Install With: pip install cryptography")
     except Exception as e:
         StrObject.Error(e)
 
@@ -304,16 +234,12 @@ def RevokeAgent(AgentID):
         StrObject.Messages("Agent Revoked Successfully!")
         StrObject.Messages(f"{AgentName} Can No Longer Connect")
     except ImportError:
-        StrObject.Warnings(
-            "Missing Modules: cryptography. Install With: pip install cryptography"
-        )
+        StrObject.Warnings("Missing Modules: cryptography. Install With: pip install cryptography")
     except Exception as e:
         StrObject.Error(e)
 
 
-def StartGUI(
-    Host="0.0.0.0", Port=5000, UseMTLS=False, MeterpreterMode=False, Mode="web"
-):
+def StartGUI(Host="0.0.0.0", Port=5000, UseMTLS=False, MeterpreterMode=False, Mode="web"):
     TBanner.Logo()
     if MeterpreterMode:
         StrObject.Messages("MODE: METERPRETER/MULTI-PROTOCOL")
@@ -338,23 +264,13 @@ def StartGUI(
 
             StrObject.Messages("INTERFACE: CLI MODE")
             CLI = TOMCATC2CLI()
-            CLI.Run(
-                Host=Host,
-                Port=Port,
-                UseMTLS=UseMTLS,
-                MeterpreterMode=MeterpreterMode,
-            )
+            CLI.Run(Host=Host, Port=Port, UseMTLS=UseMTLS, MeterpreterMode=MeterpreterMode)
         elif Mode == "gui":
             from lib.core.App.Gui import TOMCATC2GUI
 
             StrObject.Messages("INTERFACE: TKINTER GUI")
             GUI = TOMCATC2GUI()
-            GUI.Run(
-                Host=Host,
-                Port=Port,
-                UseMTLS=UseMTLS,
-                MeterpreterMode=MeterpreterMode,
-            )
+            GUI.Run(Host=Host, Port=Port, UseMTLS=UseMTLS, MeterpreterMode=MeterpreterMode)
         else:
             from lib.core.App.App import TOMCATC2APP
 
@@ -368,11 +284,7 @@ def StartGUI(
 
 
 def Main():
-    Parser = argparse.ArgumentParser(
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=Helper,
-        add_help=False,
-    )
+    Parser = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, epilog=Helper, add_help=False)
     Parser.add_argument("-h", "--help", action="help")
     Parser.add_argument("-i", "--init-certs", action="store_true")
     Parser.add_argument("-S", "--host", default="0.0.0.0")
@@ -404,28 +316,12 @@ def Main():
         StrObject.Clear()
         TBanner.Logo()
         AUTHBanner.Logo()
-        GenerateAgentCert(
-            Args.gen_agent,
-            UseRawName=True,
-            ServerHost=Args.agent_host,
-            ServerPort=Args.agent_port,
-            UseMTLS=Args.agent_mtls,
-            AddPersistence=Args.persistence,
-            HideConsole=Args.hide_console,
-        )
+        GenerateAgentCert(Args.gen_agent, UseRawName=True, ServerHost=Args.agent_host, ServerPort=Args.agent_port, UseMTLS=Args.agent_mtls, AddPersistence=Args.persistence, HideConsole=Args.hide_console)
     elif Args.gen_multi_agent:
         StrObject.Clear()
         TBanner.Logo()
         AUTHBanner.Logo()
-        GenerateMultipleAgents(
-            Args.gen_agent_count,
-            Args.gen_agent_prefix,
-            ServerHost=Args.agent_host,
-            ServerPort=Args.agent_port,
-            UseMTLS=Args.agent_mtls,
-            AddPersistence=Args.persistence,
-            HideConsole=Args.hide_console,
-        )
+        GenerateMultipleAgents(Args.gen_agent_count, Args.gen_agent_prefix, ServerHost=Args.agent_host, ServerPort=Args.agent_port, UseMTLS=Args.agent_mtls, AddPersistence=Args.persistence, HideConsole=Args.hide_console)
     elif Args.list_agents:
         StrObject.Clear()
         TBanner.Logo()

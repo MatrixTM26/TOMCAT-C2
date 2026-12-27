@@ -48,23 +48,9 @@ class MeterpreterHandler:
     @staticmethod
     def GetSessionInfo(Sock):
         try:
-            return {
-                "Type": SessionType.METERPRETER,
-                "OS": "Unknown",
-                "Hostname": "METERPRETER-SESSION",
-                "User": "Unknown",
-                "Arch": "Unknown",
-                "IP": Sock.getpeername()[0],
-            }
+            return {"Type": SessionType.METERPRETER, "OS": "Unknown", "Hostname": "METERPRETER-SESSION", "User": "Unknown", "Arch": "Unknown", "IP": Sock.getpeername()[0]}
         except Exception:
-            return {
-                "Type": SessionType.METERPRETER,
-                "OS": "Unknown",
-                "Hostname": "METERPRETER-SESSION",
-                "User": "Unknown",
-                "Arch": "Unknown",
-                "IP": "Unknown",
-            }
+            return {"Type": SessionType.METERPRETER, "OS": "Unknown", "Hostname": "METERPRETER-SESSION", "User": "Unknown", "Arch": "Unknown", "IP": "Unknown"}
 
 
 class ReverseShellHandler:
@@ -85,28 +71,14 @@ class ReverseShellHandler:
     @staticmethod
     def GetSessionInfo(Sock, InitialData):
         try:
-            Info = {
-                "Type": SessionType.REVERSESHELL,
-                "OS": "Unknown",
-                "Hostname": "SHELL-SESSION",
-                "User": "Unknown",
-                "Arch": "Unknown",
-                "IP": Sock.getpeername()[0],
-            }
+            Info = {"Type": SessionType.REVERSESHELL, "OS": "Unknown", "Hostname": "SHELL-SESSION", "User": "Unknown", "Arch": "Unknown", "IP": Sock.getpeername()[0]}
             if b"Windows" in InitialData or b"C:\\" in InitialData:
                 Info["OS"] = "Windows"
             elif b"Linux" in InitialData or b"bash" in InitialData:
                 Info["OS"] = "Linux"
             return Info
         except Exception:
-            return {
-                "Type": SessionType.REVERSESHELL,
-                "OS": "Unknown",
-                "Hostname": "SHELL-SESSION",
-                "User": "Unknown",
-                "Arch": "Unknown",
-                "IP": "Unknown",
-            }
+            return {"Type": SessionType.REVERSESHELL, "OS": "Unknown", "Hostname": "SHELL-SESSION", "User": "Unknown", "Arch": "Unknown", "IP": "Unknown"}
 
 
 class MultiProtocolServer:
@@ -155,9 +127,7 @@ class MultiProtocolServer:
                 StrObject.Warnings(f"CA cert not found: {self.CACertPath}")
                 return False
             self.SSLContext = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-            self.SSLContext.load_cert_chain(
-                certfile=self.ServerCertPath, keyfile=self.ServerKeyPath
-            )
+            self.SSLContext.load_cert_chain(certfile=self.ServerCertPath, keyfile=self.ServerKeyPath)
             self.SSLContext.load_verify_locations(cafile=self.CACertPath)
             self.SSLContext.verify_mode = ssl.CERT_REQUIRED
             self.SSLContext.check_hostname = False
@@ -181,9 +151,7 @@ class MultiProtocolServer:
             self.ServerSocket.bind((self.Host, self.Port))
             self.ServerSocket.listen(10)
             self.Running = True
-            self.AcceptThread = threading.Thread(
-                target=self.AcceptConnections, daemon=True
-            )
+            self.AcceptThread = threading.Thread(target=self.AcceptConnections, daemon=True)
             self.AcceptThread.start()
             ModeInfo = []
             if self.MeterpreterMode:
@@ -191,19 +159,7 @@ class MultiProtocolServer:
             if self.UseMTLS:
                 ModeInfo.append("MTLS Enabled")
             ModeStr = f" ({', '.join(ModeInfo)})" if ModeInfo else ""
-            self.EventEmitter(
-                "ServerStarted",
-                {
-                    "Host": self.Host,
-                    "Port": self.Port,
-                    "Mode": ModeStr,
-                    "Key": (
-                        self.Crypto.GetKey().decode()
-                        if not self.MeterpreterMode
-                        else "N/A"
-                    ),
-                },
-            )
+            self.EventEmitter("ServerStarted", {"Host": self.Host, "Port": self.Port, "Mode": ModeStr, "Key": (self.Crypto.GetKey().decode() if not self.MeterpreterMode else "N/A")})
             return True, f"Server Started On {self.Host}:{self.Port}{ModeStr}"
         except Exception as e:
             return False, f"Error Starting Server: {str(e)}"
@@ -234,11 +190,7 @@ class MultiProtocolServer:
             try:
                 self.ServerSocket.settimeout(1.0)
                 ClientSocket, Address = self.ServerSocket.accept()
-                Thread = threading.Thread(
-                    target=self.SessionHandler,
-                    args=(ClientSocket, Address),
-                    daemon=True,
-                )
+                Thread = threading.Thread(target=self.SessionHandler, args=(ClientSocket, Address), daemon=True)
                 Thread.start()
             except socket.timeout:
                 continue
@@ -308,17 +260,13 @@ class MultiProtocolServer:
 
                 if IsSSLConnection:
                     try:
-                        ClientSocket = self.SSLContext.wrap_socket(
-                            ClientSocket, server_side=True
-                        )
+                        ClientSocket = self.SSLContext.wrap_socket(ClientSocket, server_side=True)
                     except ssl.SSLError as e:
                         StrObject.Error(f"SSL Handshake Error: {e}")
                         ClientSocket.close()
                         return
 
-            SessionTypeDetected, InitialData = self.IdentifySession(
-                ClientSocket, Address
-            )
+            SessionTypeDetected, InitialData = self.IdentifySession(ClientSocket, Address)
             if SessionTypeDetected == SessionType.TOMCAT:
                 self.HandleTomcatSession(ClientSocket, Address, InitialData)
             elif SessionTypeDetected == SessionType.METERPRETER:
@@ -346,20 +294,7 @@ class MultiProtocolServer:
                 self.SessionID += 1
                 self.TomcatCount += 1
                 CurrentSessionId = self.SessionID
-                SessionData = {
-                    "Socket": ClientSocket,
-                    "Address": Address,
-                    "ID": self.SessionID,
-                    "Type": SessionType.TOMCAT,
-                    "OS": Info.get("OS", "N/A"),
-                    "Hostname": Info.get("Hostname", "N/A"),
-                    "User": Info.get("User", "N/A"),
-                    "Arch": Info.get("Architecture", "N/A"),
-                    "AgentIP": Info.get("AgentIP", "N/A"),
-                    "AgentName": Info.get("Hostname", f"TOMCAT-{self.SessionID}"),
-                    "JoinedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                    "ShellMode": Info.get("ShellMode", "Standard"),
-                }
+                SessionData = {"Socket": ClientSocket, "Address": Address, "ID": self.SessionID, "Type": SessionType.TOMCAT, "OS": Info.get("OS", "N/A"), "Hostname": Info.get("Hostname", "N/A"), "User": Info.get("User", "N/A"), "Arch": Info.get("Architecture", "N/A"), "AgentIP": Info.get("AgentIP", "N/A"), "AgentName": Info.get("Hostname", f"TOMCAT-{self.SessionID}"), "JoinedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "ShellMode": Info.get("ShellMode", "Standard")}
                 self.Sessions[self.SessionID] = SessionData
                 self.CommandLock[self.SessionID] = threading.Lock()
             self.EventEmitter("AgentConnected", SessionData)
@@ -393,29 +328,13 @@ class MultiProtocolServer:
                 self.SessionID += 1
                 self.MeterpreterCount += 1
                 CurrentSessionId = self.SessionID
-                SessionData = {
-                    "Socket": ClientSocket,
-                    "Address": Address,
-                    "ID": self.SessionID,
-                    "Type": SessionType.METERPRETER,
-                    "OS": Info.get("OS", "Unknown"),
-                    "Hostname": Info.get("Hostname", f"METERPRETER-{self.SessionID}"),
-                    "User": Info.get("User", "Unknown"),
-                    "Arch": Info.get("Arch", "Unknown"),
-                    "AgentIP": Info.get("IP", Address[0]),
-                    "AgentName": f"METERPRETER-{self.SessionID}",
-                    "JoinedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                    "ShellMode": "Meterpreter",
-                    "RawMode": True,
-                }
+                SessionData = {"Socket": ClientSocket, "Address": Address, "ID": self.SessionID, "Type": SessionType.METERPRETER, "OS": Info.get("OS", "Unknown"), "Hostname": Info.get("Hostname", f"METERPRETER-{self.SessionID}"), "User": Info.get("User", "Unknown"), "Arch": Info.get("Arch", "Unknown"), "AgentIP": Info.get("IP", Address[0]), "AgentName": f"METERPRETER-{self.SessionID}", "JoinedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "ShellMode": "Meterpreter", "RawMode": True}
                 self.Sessions[self.SessionID] = SessionData
                 self.CommandLock[self.SessionID] = threading.Lock()
             self.EventEmitter("AgentConnected", SessionData)
             self.SessionMonitor(CurrentSessionId, ClientSocket, SessionType.METERPRETER)
         except Exception as e:
-            self.EventEmitter(
-                "Error", {"Message": f"Meterpreter Session Error: {str(e)}"}
-            )
+            self.EventEmitter("Error", {"Message": f"Meterpreter Session Error: {str(e)}"})
             try:
                 ClientSocket.close()
             except Exception:
@@ -432,22 +351,7 @@ class MultiProtocolServer:
                 self.SessionID += 1
                 self.ReverseShellCount += 1
                 CurrentSessionId = self.SessionID
-                SessionData = {
-                    "Socket": ClientSocket,
-                    "Address": Address,
-                    "ID": self.SessionID,
-                    "Type": SessionType.REVERSESHELL,
-                    "OS": Info.get("OS", "Unknown"),
-                    "Hostname": Info.get("Hostname", f"SHELL-{self.SessionID}"),
-                    "User": Info.get("User", "Unknown"),
-                    "Arch": Info.get("Arch", "Unknown"),
-                    "AgentIP": Info.get("IP", Address[0]),
-                    "AgentName": f"SHELL-{self.SessionID}",
-                    "JoinedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                    "ShellMode": "ReverseShell",
-                    "RawMode": True,
-                    "Encrypted": False,
-                }
+                SessionData = {"Socket": ClientSocket, "Address": Address, "ID": self.SessionID, "Type": SessionType.REVERSESHELL, "OS": Info.get("OS", "Unknown"), "Hostname": Info.get("Hostname", f"SHELL-{self.SessionID}"), "User": Info.get("User", "Unknown"), "Arch": Info.get("Arch", "Unknown"), "AgentIP": Info.get("IP", Address[0]), "AgentName": f"SHELL-{self.SessionID}", "JoinedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "ShellMode": "ReverseShell", "RawMode": True, "Encrypted": False}
                 self.Sessions[self.SessionID] = SessionData
                 self.CommandLock[self.SessionID] = threading.Lock()
             self.EventEmitter("AgentConnected", SessionData)
@@ -460,13 +364,9 @@ class MultiProtocolServer:
             except BlockingIOError:
                 pass
             ClientSocket.setblocking(True)
-            self.SessionMonitor(
-                CurrentSessionId, ClientSocket, SessionType.REVERSESHELL
-            )
+            self.SessionMonitor(CurrentSessionId, ClientSocket, SessionType.REVERSESHELL)
         except Exception as e:
-            self.EventEmitter(
-                "Error", {"Message": f"Reverse Shell Session Error: {str(e)}"}
-            )
+            self.EventEmitter("Error", {"Message": f"Reverse Shell Session Error: {str(e)}"})
             try:
                 ClientSocket.close()
             except Exception:
@@ -515,14 +415,7 @@ class MultiProtocolServer:
             Extension = os.path.splitext(Filename)[1] or ".bin"
             with open(LocalFilepath, "rb") as F:
                 FileData = F.read()
-            Metadata = json.dumps(
-                {
-                    "type": "file",
-                    "filename": Filename,
-                    "size": FileSize,
-                    "extension": Extension,
-                }
-            )
+            Metadata = json.dumps({"type": "file", "filename": Filename, "size": FileSize, "extension": Extension})
             MetadataEncrypted = self.Crypto.Encrypt(Metadata)
             MetadataPacket = MetadataEncrypted + b"<META>"
             ClientSocket.sendall(MetadataPacket)
@@ -586,11 +479,7 @@ class MultiProtocolServer:
             try:
                 CommandLower = Command.strip().lower()
                 IsUploadCommand = CommandLower.startswith("upload")
-                IsDownloadCommand = (
-                    CommandLower.startswith("download")
-                    or CommandLower.startswith("dl ")
-                    or CommandLower.startswith("screenshot")
-                )
+                IsDownloadCommand = CommandLower.startswith("download") or CommandLower.startswith("dl ") or CommandLower.startswith("screenshot")
                 if IsUploadCommand:
                     Parts = Command.strip().split(maxsplit=2)
                     if len(Parts) < 2:
@@ -693,9 +582,7 @@ class MultiProtocolServer:
                                             break
                                         continue
                                 if FileData:
-                                    SavedPath = self.SaveReceivedFile(
-                                        Filename, FileData, SessionId
-                                    )
+                                    SavedPath = self.SaveReceivedFile(Filename, FileData, SessionId)
                                     if SavedPath:
                                         return True, f"File saved: {SavedPath}"
                                     return False, "Failed to save file"
@@ -856,15 +743,7 @@ class MultiProtocolServer:
             return self.Sessions.get(SessionId, None)
 
     def GetSessionStats(self):
-        return {
-            "ServerAddress": self.Host,
-            "ServerPort": self.Port,
-            "Total": len(self.Sessions),
-            "TOMCAT": self.TomcatCount,
-            "Meterpreter": self.MeterpreterCount,
-            "ReverseShell": self.ReverseShellCount,
-            "ServerKey": (self.Crypto.GetKey().decode()),
-        }
+        return {"ServerAddress": self.Host, "ServerPort": self.Port, "Total": len(self.Sessions), "TOMCAT": self.TomcatCount, "Meterpreter": self.MeterpreterCount, "ReverseShell": self.ReverseShellCount, "ServerKey": (self.Crypto.GetKey().decode())}
 
 
 TOMCATC2SERVER = MultiProtocolServer

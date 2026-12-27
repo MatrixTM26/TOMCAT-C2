@@ -37,12 +37,7 @@ class ToastNotification:
             return
         self.Active = True
         Message, Level = self.Queue.pop(0)
-        ColorMap = {
-            "info": self.Colors["accent"],
-            "success": self.Colors["green"],
-            "error": self.Colors["red"],
-            "warning": self.Colors["yellow"],
-        }
+        ColorMap = {"info": self.Colors["accent"], "success": self.Colors["green"], "error": self.Colors["red"], "warning": self.Colors["yellow"]}
         Bg = ColorMap.get(Level, self.Colors["accent"])
         Toast = tk.Toplevel(self.Parent)
         Toast.overrideredirect(True)
@@ -51,15 +46,7 @@ class ToastNotification:
         Px = self.Parent.winfo_x() + self.Parent.winfo_width() - 320
         Py = self.Parent.winfo_y() + 60
         Toast.geometry(f"300x40+{Px}+{Py}")
-        tk.Label(
-            Toast,
-            text=Message,
-            font=("Segoe UI", 9),
-            fg="#ffffff",
-            bg=Bg,
-            anchor="w",
-            padx=12,
-        ).pack(fill=tk.BOTH, expand=True)
+        tk.Label(Toast, text=Message, font=("Segoe UI", 9), fg="#ffffff", bg=Bg, anchor="w", padx=12).pack(fill=tk.BOTH, expand=True)
         Toast.after(2500, lambda: self.Dismiss(Toast))
 
     def Dismiss(self, Toast):
@@ -85,72 +72,15 @@ class StatCard(tk.Canvas):
         W = self.winfo_width()
         H = self.winfo_height()
         self.RoundRect(2, 2, W - 2, H - 2, 8, self.Bg, "#30363d")
-        self.create_text(
-            16,
-            H // 2 - 2,
-            text=self.Icon,
-            font=("Segoe UI", 18),
-            fill=self.Color,
-            anchor="w",
-        )
-        self.create_text(
-            50,
-            H // 2 - 10,
-            text=self.Title,
-            font=("Segoe UI", 8),
-            fill="#8b949e",
-            anchor="w",
-        )
-        self.create_text(
-            50,
-            H // 2 + 10,
-            text=str(self.Value),
-            font=("Segoe UI", 14, "bold"),
-            fill=self.Color,
-            anchor="w",
-        )
+        self.create_text(16, H // 2 - 2, text=self.Icon, font=("Segoe UI", 18), fill=self.Color, anchor="w")
+        self.create_text(50, H // 2 - 10, text=self.Title, font=("Segoe UI", 8), fill="#8b949e", anchor="w")
+        self.create_text(50, H // 2 + 10, text=str(self.Value), font=("Segoe UI", 14, "bold"), fill=self.Color, anchor="w")
 
     def RoundRect(self, X1, Y1, X2, Y2, R, Fill, Outline):
-        self.create_arc(
-            X1,
-            Y1,
-            X1 + 2 * R,
-            Y1 + 2 * R,
-            start=90,
-            extent=90,
-            fill=Fill,
-            outline=Outline,
-        )
-        self.create_arc(
-            X2 - 2 * R,
-            Y1,
-            X2,
-            Y1 + 2 * R,
-            start=0,
-            extent=90,
-            fill=Fill,
-            outline=Outline,
-        )
-        self.create_arc(
-            X1,
-            Y2 - 2 * R,
-            X1 + 2 * R,
-            Y2,
-            start=180,
-            extent=90,
-            fill=Fill,
-            outline=Outline,
-        )
-        self.create_arc(
-            X2 - 2 * R,
-            Y2 - 2 * R,
-            X2,
-            Y2,
-            start=270,
-            extent=90,
-            fill=Fill,
-            outline=Outline,
-        )
+        self.create_arc(X1, Y1, X1 + 2 * R, Y1 + 2 * R, start=90, extent=90, fill=Fill, outline=Outline)
+        self.create_arc(X2 - 2 * R, Y1, X2, Y1 + 2 * R, start=0, extent=90, fill=Fill, outline=Outline)
+        self.create_arc(X1, Y2 - 2 * R, X1 + 2 * R, Y2, start=180, extent=90, fill=Fill, outline=Outline)
+        self.create_arc(X2 - 2 * R, Y2 - 2 * R, X2, Y2, start=270, extent=90, fill=Fill, outline=Outline)
         self.create_rectangle(X1 + R, Y1, X2 - R, Y2, fill=Fill, outline="")
         self.create_rectangle(X1, Y1 + R, X2, Y2 - R, fill=Fill, outline="")
         self.create_line(X1 + R, Y1, X2 - R, Y1, fill=Outline)
@@ -197,10 +127,7 @@ class ActivityGraph(tk.Canvas):
             X = Padding + (I * GraphW / (len(self.DataPoints) - 1))
             Y = Padding + GraphH - (Val / self.MaxVal * GraphH)
             Points.append((X, Y))
-        FillPoints = list(Points) + [
-            (W - Padding, Padding + GraphH),
-            (Padding, Padding + GraphH),
-        ]
+        FillPoints = list(Points) + [(W - Padding, Padding + GraphH), (Padding, Padding + GraphH)]
         FlatFill = [Coord for P in FillPoints for Coord in P]
         if len(FlatFill) >= 6:
             self.create_polygon(FlatFill, fill="#1a3a2a", outline="", smooth=True)
@@ -226,23 +153,7 @@ class TOMCATC2GUI:
         self.CurrentPage = "dashboard"
         self.PageFrames = {}
         self.SidebarButtons = {}
-        self.Colors = {
-            "bg": "#0a0e14",
-            "bg2": "#131920",
-            "bg3": "#1c2333",
-            "bg4": "#242e3d",
-            "sidebar": "#0d1117",
-            "accent": "#58a6ff",
-            "green": "#3fb950",
-            "red": "#f85149",
-            "yellow": "#d29922",
-            "orange": "#db6d28",
-            "purple": "#bc8cff",
-            "text": "#f0f6fc",
-            "text2": "#8b949e",
-            "text3": "#484f58",
-            "border": "#21262d",
-        }
+        self.Colors = {"bg": "#0a0e14", "bg2": "#131920", "bg3": "#1c2333", "bg4": "#242e3d", "sidebar": "#0d1117", "accent": "#58a6ff", "green": "#3fb950", "red": "#f85149", "yellow": "#d29922", "orange": "#db6d28", "purple": "#bc8cff", "text": "#f0f6fc", "text2": "#8b949e", "text3": "#484f58", "border": "#21262d"}
         self.Toast = ToastNotification(self.Root, self.Colors)
         self.ConfigureStyles()
         self.BuildLayout()
@@ -254,129 +165,30 @@ class TOMCATC2GUI:
         S.configure("Card.TFrame", background=self.Colors["bg2"])
         S.configure("Sidebar.TFrame", background=self.Colors["sidebar"])
         S.configure("Inner.TFrame", background=self.Colors["bg3"])
-        S.configure(
-            "Main.TLabel",
-            background=self.Colors["bg"],
-            foreground=self.Colors["text"],
-            font=("Segoe UI", 9),
-        )
-        S.configure(
-            "Card.TLabel",
-            background=self.Colors["bg2"],
-            foreground=self.Colors["text"],
-            font=("Segoe UI", 9),
-        )
-        S.configure(
-            "Title.TLabel",
-            background=self.Colors["bg"],
-            foreground=self.Colors["accent"],
-            font=("Segoe UI", 16, "bold"),
-        )
-        S.configure(
-            "Subtitle.TLabel",
-            background=self.Colors["bg"],
-            foreground=self.Colors["text2"],
-            font=("Segoe UI", 9),
-        )
-        S.configure(
-            "SectionTitle.TLabel",
-            background=self.Colors["bg"],
-            foreground=self.Colors["text"],
-            font=("Segoe UI", 11, "bold"),
-        )
-        S.configure(
-            "Status.TLabel",
-            background=self.Colors["bg2"],
-            foreground=self.Colors["green"],
-            font=("Segoe UI", 10, "bold"),
-        )
-        S.configure(
-            "Footer.TLabel",
-            background=self.Colors["sidebar"],
-            foreground=self.Colors["text3"],
-            font=("Segoe UI", 8),
-        )
-        S.configure(
-            "Accent.TButton",
-            background=self.Colors["accent"],
-            foreground="#fff",
-            font=("Segoe UI", 9, "bold"),
-            padding=(12, 6),
-        )
-        S.configure(
-            "Flat.TButton",
-            background=self.Colors["bg3"],
-            foreground=self.Colors["text"],
-            font=("Segoe UI", 9),
-            padding=(10, 5),
-        )
-        S.configure(
-            "Danger.TButton",
-            background=self.Colors["red"],
-            foreground="#fff",
-            font=("Segoe UI", 9, "bold"),
-            padding=(10, 5),
-        )
-        S.configure(
-            "Success.TButton",
-            background=self.Colors["green"],
-            foreground="#fff",
-            font=("Segoe UI", 9, "bold"),
-            padding=(10, 5),
-        )
-        S.configure(
-            "Ghost.TButton",
-            background=self.Colors["bg2"],
-            foreground=self.Colors["text2"],
-            font=("Segoe UI", 9),
-            padding=(8, 4),
-        )
+        S.configure("Main.TLabel", background=self.Colors["bg"], foreground=self.Colors["text"], font=("Segoe UI", 9))
+        S.configure("Card.TLabel", background=self.Colors["bg2"], foreground=self.Colors["text"], font=("Segoe UI", 9))
+        S.configure("Title.TLabel", background=self.Colors["bg"], foreground=self.Colors["accent"], font=("Segoe UI", 16, "bold"))
+        S.configure("Subtitle.TLabel", background=self.Colors["bg"], foreground=self.Colors["text2"], font=("Segoe UI", 9))
+        S.configure("SectionTitle.TLabel", background=self.Colors["bg"], foreground=self.Colors["text"], font=("Segoe UI", 11, "bold"))
+        S.configure("Status.TLabel", background=self.Colors["bg2"], foreground=self.Colors["green"], font=("Segoe UI", 10, "bold"))
+        S.configure("Footer.TLabel", background=self.Colors["sidebar"], foreground=self.Colors["text3"], font=("Segoe UI", 8))
+        S.configure("Accent.TButton", background=self.Colors["accent"], foreground="#fff", font=("Segoe UI", 9, "bold"), padding=(12, 6))
+        S.configure("Flat.TButton", background=self.Colors["bg3"], foreground=self.Colors["text"], font=("Segoe UI", 9), padding=(10, 5))
+        S.configure("Danger.TButton", background=self.Colors["red"], foreground="#fff", font=("Segoe UI", 9, "bold"), padding=(10, 5))
+        S.configure("Success.TButton", background=self.Colors["green"], foreground="#fff", font=("Segoe UI", 9, "bold"), padding=(10, 5))
+        S.configure("Ghost.TButton", background=self.Colors["bg2"], foreground=self.Colors["text2"], font=("Segoe UI", 9), padding=(8, 4))
         S.map("Accent.TButton", background=[("active", "#1f6feb")])
         S.map("Flat.TButton", background=[("active", "#30363d")])
         S.map("Danger.TButton", background=[("active", "#da3633")])
         S.map("Success.TButton", background=[("active", "#2ea043")])
         S.map("Ghost.TButton", background=[("active", "#1c2333")])
-        S.configure(
-            "Treeview",
-            background=self.Colors["bg3"],
-            foreground=self.Colors["text"],
-            fieldbackground=self.Colors["bg3"],
-            font=("Segoe UI", 9),
-            rowheight=32,
-            borderwidth=0,
-        )
-        S.configure(
-            "Treeview.Heading",
-            background=self.Colors["bg4"],
-            foreground=self.Colors["text2"],
-            font=("Segoe UI", 9, "bold"),
-            borderwidth=0,
-            relief="sunken",
-        )
-        S.map(
-            "Treeview",
-            background=[("selected", "#1f3a5f")],
-            foreground=[("selected", self.Colors["accent"])],
-        )
+        S.configure("Treeview", background=self.Colors["bg3"], foreground=self.Colors["text"], fieldbackground=self.Colors["bg3"], font=("Segoe UI", 9), rowheight=32, borderwidth=0)
+        S.configure("Treeview.Heading", background=self.Colors["bg4"], foreground=self.Colors["text2"], font=("Segoe UI", 9, "bold"), borderwidth=0, relief="sunken")
+        S.map("Treeview", background=[("selected", "#1f3a5f")], foreground=[("selected", self.Colors["accent"])])
         S.configure("TNotebook", background=self.Colors["bg"], borderwidth=0)
-        S.configure(
-            "TNotebook.Tab",
-            background=self.Colors["bg3"],
-            foreground=self.Colors["text2"],
-            font=("Segoe UI", 9),
-            padding=[14, 7],
-        )
-        S.map(
-            "TNotebook.Tab",
-            background=[("selected", self.Colors["bg2"])],
-            foreground=[("selected", self.Colors["accent"])],
-        )
-        S.configure(
-            "Custom.Horizontal.TProgressbar",
-            troughcolor=self.Colors["bg3"],
-            background=self.Colors["accent"],
-            thickness=6,
-        )
+        S.configure("TNotebook.Tab", background=self.Colors["bg3"], foreground=self.Colors["text2"], font=("Segoe UI", 9), padding=[14, 7])
+        S.map("TNotebook.Tab", background=[("selected", self.Colors["bg2"])], foreground=[("selected", self.Colors["accent"])])
+        S.configure("Custom.Horizontal.TProgressbar", troughcolor=self.Colors["bg3"], background=self.Colors["accent"], thickness=6)
 
     def BuildLayout(self):
         Container = tk.Frame(self.Root, bg=self.Colors["bg"])
@@ -406,81 +218,25 @@ class TOMCATC2GUI:
         Sidebar.pack_propagate(False)
         LogoFrame = tk.Frame(Sidebar, bg=self.Colors["sidebar"])
         LogoFrame.pack(fill=tk.X, padx=16, pady=(20, 6))
-        tk.Label(
-            LogoFrame,
-            text="◉",
-            font=("Segoe UI", 20),
-            fg=self.Colors["red"],
-            bg=self.Colors["sidebar"],
-        ).pack(side=tk.LEFT)
+        tk.Label(LogoFrame, text="◉", font=("Segoe UI", 20), fg=self.Colors["red"], bg=self.Colors["sidebar"]).pack(side=tk.LEFT)
         TitleFrame = tk.Frame(LogoFrame, bg=self.Colors["sidebar"])
         TitleFrame.pack(side=tk.LEFT, padx=(8, 0))
-        tk.Label(
-            TitleFrame,
-            text="TOMCAT",
-            font=("Segoe UI", 13, "bold"),
-            fg=self.Colors["text"],
-            bg=self.Colors["sidebar"],
-        ).pack(anchor="w")
-        tk.Label(
-            TitleFrame,
-            text="C2 Framework",
-            font=("Segoe UI", 8),
-            fg=self.Colors["text3"],
-            bg=self.Colors["sidebar"],
-        ).pack(anchor="w")
-        tk.Frame(Sidebar, bg=self.Colors["border"], height=1).pack(
-            fill=tk.X, padx=16, pady=(16, 12)
-        )
-        tk.Label(
-            Sidebar,
-            text="MAIN",
-            font=("Segoe UI", 7, "bold"),
-            fg=self.Colors["text3"],
-            bg=self.Colors["sidebar"],
-            anchor="w",
-        ).pack(fill=tk.X, padx=20, pady=(0, 4))
-        NavItems = [
-            ("dashboard", "⊞", "Dashboard"),
-            ("sessions", "⊟", "Sessions"),
-            ("terminal", "⊳", "Terminal"),
-            ("logs", "☰", "Logs"),
-            ("stats", "◫", "Statistics"),
-        ]
+        tk.Label(TitleFrame, text="TOMCAT", font=("Segoe UI", 13, "bold"), fg=self.Colors["text"], bg=self.Colors["sidebar"]).pack(anchor="w")
+        tk.Label(TitleFrame, text="C2 Framework", font=("Segoe UI", 8), fg=self.Colors["text3"], bg=self.Colors["sidebar"]).pack(anchor="w")
+        tk.Frame(Sidebar, bg=self.Colors["border"], height=1).pack(fill=tk.X, padx=16, pady=(16, 12))
+        tk.Label(Sidebar, text="MAIN", font=("Segoe UI", 7, "bold"), fg=self.Colors["text3"], bg=self.Colors["sidebar"], anchor="w").pack(fill=tk.X, padx=20, pady=(0, 4))
+        NavItems = [("dashboard", "⊞", "Dashboard"), ("sessions", "⊟", "Sessions"), ("terminal", "⊳", "Terminal"), ("logs", "☰", "Logs"), ("stats", "◫", "Statistics")]
         for PageId, Icon, Label in NavItems:
             self.CreateSidebarButton(Sidebar, PageId, Icon, Label)
-        tk.Frame(Sidebar, bg=self.Colors["border"], height=1).pack(
-            fill=tk.X, padx=16, pady=(12, 12)
-        )
-        tk.Label(
-            Sidebar,
-            text="SYSTEM",
-            font=("Segoe UI", 7, "bold"),
-            fg=self.Colors["text3"],
-            bg=self.Colors["sidebar"],
-            anchor="w",
-        ).pack(fill=tk.X, padx=20, pady=(0, 4))
+        tk.Frame(Sidebar, bg=self.Colors["border"], height=1).pack(fill=tk.X, padx=16, pady=(12, 12))
+        tk.Label(Sidebar, text="SYSTEM", font=("Segoe UI", 7, "bold"), fg=self.Colors["text3"], bg=self.Colors["sidebar"], anchor="w").pack(fill=tk.X, padx=20, pady=(0, 4))
         self.CreateSidebarButton(Sidebar, "settings", "⚙", "Settings")
         BottomFrame = tk.Frame(Sidebar, bg=self.Colors["sidebar"])
         BottomFrame.pack(side=tk.BOTTOM, fill=tk.X, padx=16, pady=16)
-        tk.Frame(BottomFrame, bg=self.Colors["border"], height=1).pack(
-            fill=tk.X, pady=(0, 12)
-        )
-        self.SidebarStatusDot = tk.Label(
-            BottomFrame,
-            text="●",
-            font=("Segoe UI", 8),
-            fg=self.Colors["red"],
-            bg=self.Colors["sidebar"],
-        )
+        tk.Frame(BottomFrame, bg=self.Colors["border"], height=1).pack(fill=tk.X, pady=(0, 12))
+        self.SidebarStatusDot = tk.Label(BottomFrame, text="●", font=("Segoe UI", 8), fg=self.Colors["red"], bg=self.Colors["sidebar"])
         self.SidebarStatusDot.pack(side=tk.LEFT)
-        self.SidebarStatusText = tk.Label(
-            BottomFrame,
-            text="Offline",
-            font=("Segoe UI", 8),
-            fg=self.Colors["text3"],
-            bg=self.Colors["sidebar"],
-        )
+        self.SidebarStatusText = tk.Label(BottomFrame, text="Offline", font=("Segoe UI", 8), fg=self.Colors["text3"], bg=self.Colors["sidebar"])
         self.SidebarStatusText.pack(side=tk.LEFT, padx=(4, 0))
 
     def CreateSidebarButton(self, Parent, PageId, Icon, Label):
@@ -488,31 +244,13 @@ class TOMCATC2GUI:
         Btn.pack(fill=tk.X, padx=8, pady=1)
         Inner = tk.Frame(Btn, bg=self.Colors["sidebar"], padx=12, pady=8)
         Inner.pack(fill=tk.X)
-        IconLabel = tk.Label(
-            Inner,
-            text=Icon,
-            font=("Segoe UI", 11),
-            fg=self.Colors["text2"],
-            bg=self.Colors["sidebar"],
-        )
+        IconLabel = tk.Label(Inner, text=Icon, font=("Segoe UI", 11), fg=self.Colors["text2"], bg=self.Colors["sidebar"])
         IconLabel.pack(side=tk.LEFT)
-        TextLabel = tk.Label(
-            Inner,
-            text=Label,
-            font=("Segoe UI", 9),
-            fg=self.Colors["text2"],
-            bg=self.Colors["sidebar"],
-        )
+        TextLabel = tk.Label(Inner, text=Label, font=("Segoe UI", 9), fg=self.Colors["text2"], bg=self.Colors["sidebar"])
         TextLabel.pack(side=tk.LEFT, padx=(10, 0))
         Indicator = tk.Frame(Inner, bg=self.Colors["sidebar"], width=3, height=20)
         Indicator.pack(side=tk.RIGHT)
-        self.SidebarButtons[PageId] = {
-            "Frame": Btn,
-            "Inner": Inner,
-            "Icon": IconLabel,
-            "Text": TextLabel,
-            "Indicator": Indicator,
-        }
+        self.SidebarButtons[PageId] = {"Frame": Btn, "Inner": Inner, "Icon": IconLabel, "Text": TextLabel, "Indicator": Indicator}
         for Widget in [Btn, Inner, IconLabel, TextLabel]:
             Widget.bind("<Button-1>", lambda E, P=PageId: self.ShowPage(P))
             Widget.bind("<Enter>", lambda E, P=PageId: self.SidebarHover(P, True))
@@ -530,14 +268,7 @@ class TOMCATC2GUI:
         Widgets["Text"].configure(fg=Fg)
 
     def ShowPage(self, PageId):
-        PageTitles = {
-            "dashboard": ("Dashboard", "Overview & Monitoring"),
-            "sessions": ("Sessions", "Manage Active Connections"),
-            "terminal": ("Terminal", "Remote Command Execution"),
-            "logs": ("Logs", "Event History & Audit Trail"),
-            "stats": ("Statistics", "Session Analytics & Breakdown"),
-            "settings": ("Settings", "Server Configuration"),
-        }
+        PageTitles = {"dashboard": ("Dashboard", "Overview & Monitoring"), "sessions": ("Sessions", "Manage Active Connections"), "terminal": ("Terminal", "Remote Command Execution"), "logs": ("Logs", "Event History & Audit Trail"), "stats": ("Statistics", "Session Analytics & Breakdown"), "settings": ("Settings", "Server Configuration")}
         for Pid, Widgets in self.SidebarButtons.items():
             IsActive = Pid == PageId
             Bg = self.Colors["bg2"] if IsActive else self.Colors["sidebar"]
@@ -563,73 +294,27 @@ class TOMCATC2GUI:
         TopBar.pack_propagate(False)
         LeftSection = tk.Frame(TopBar, bg=self.Colors["bg2"])
         LeftSection.pack(side=tk.LEFT, fill=tk.Y, padx=16)
-        self.TopBarTitle = tk.Label(
-            LeftSection,
-            text="Dashboard",
-            font=("Segoe UI", 12, "bold"),
-            fg=self.Colors["text"],
-            bg=self.Colors["bg2"],
-        )
+        self.TopBarTitle = tk.Label(LeftSection, text="Dashboard", font=("Segoe UI", 12, "bold"), fg=self.Colors["text"], bg=self.Colors["bg2"])
         self.TopBarTitle.pack(side=tk.LEFT, pady=12)
-        self.TopBarSub = tk.Label(
-            LeftSection,
-            text="  Overview & Monitoring",
-            font=("Segoe UI", 9),
-            fg=self.Colors["text3"],
-            bg=self.Colors["bg2"],
-        )
+        self.TopBarSub = tk.Label(LeftSection, text="  Overview & Monitoring", font=("Segoe UI", 9), fg=self.Colors["text3"], bg=self.Colors["bg2"])
         self.TopBarSub.pack(side=tk.LEFT, pady=12)
         RightSection = tk.Frame(TopBar, bg=self.Colors["bg2"])
         RightSection.pack(side=tk.RIGHT, fill=tk.Y, padx=16)
-        self.StatusLabel = tk.Label(
-            RightSection,
-            text="● Stopped",
-            font=("Segoe UI", 9, "bold"),
-            fg=self.Colors["red"],
-            bg=self.Colors["bg2"],
-        )
+        self.StatusLabel = tk.Label(RightSection, text="● Stopped", font=("Segoe UI", 9, "bold"), fg=self.Colors["red"], bg=self.Colors["bg2"])
         self.StatusLabel.pack(side=tk.LEFT, padx=(0, 16), pady=12)
-        tk.Frame(RightSection, bg=self.Colors["border"], width=1).pack(
-            side=tk.LEFT, fill=tk.Y, pady=12
-        )
-        self.UptimeLabel = tk.Label(
-            RightSection,
-            text="⏱ 00:00:00",
-            font=("Segoe UI", 9),
-            fg=self.Colors["text2"],
-            bg=self.Colors["bg2"],
-        )
+        tk.Frame(RightSection, bg=self.Colors["border"], width=1).pack(side=tk.LEFT, fill=tk.Y, pady=12)
+        self.UptimeLabel = tk.Label(RightSection, text="⏱ 00:00:00", font=("Segoe UI", 9), fg=self.Colors["text2"], bg=self.Colors["bg2"])
         self.UptimeLabel.pack(side=tk.LEFT, padx=16, pady=12)
-        tk.Frame(RightSection, bg=self.Colors["border"], width=1).pack(
-            side=tk.LEFT, fill=tk.Y, pady=12
-        )
-        self.SessionCountLabel = tk.Label(
-            RightSection,
-            text="⊟ 0 Sessions",
-            font=("Segoe UI", 9),
-            fg=self.Colors["accent"],
-            bg=self.Colors["bg2"],
-        )
+        tk.Frame(RightSection, bg=self.Colors["border"], width=1).pack(side=tk.LEFT, fill=tk.Y, pady=12)
+        self.SessionCountLabel = tk.Label(RightSection, text="⊟ 0 Sessions", font=("Segoe UI", 9), fg=self.Colors["accent"], bg=self.Colors["bg2"])
         self.SessionCountLabel.pack(side=tk.LEFT, padx=(16, 0), pady=12)
 
     def BuildFooter(self, Parent):
         Footer = tk.Frame(Parent, bg=self.Colors["sidebar"], height=28)
         Footer.pack(fill=tk.X, side=tk.BOTTOM)
         Footer.pack_propagate(False)
-        tk.Label(
-            Footer,
-            text="TOMCAT C2 Framework V2  |  Author: MatrixTM26",
-            font=("Segoe UI", 7),
-            fg=self.Colors["text3"],
-            bg=self.Colors["sidebar"],
-        ).pack(side=tk.LEFT, padx=12)
-        self.FooterClock = tk.Label(
-            Footer,
-            text="",
-            font=("Segoe UI", 7),
-            fg=self.Colors["text3"],
-            bg=self.Colors["sidebar"],
-        )
+        tk.Label(Footer, text="TOMCAT C2 Framework V2  |  Author: MatrixTM26", font=("Segoe UI", 7), fg=self.Colors["text3"], bg=self.Colors["sidebar"]).pack(side=tk.LEFT, padx=12)
+        self.FooterClock = tk.Label(Footer, text="", font=("Segoe UI", 7), fg=self.Colors["text3"], bg=self.Colors["sidebar"])
         self.FooterClock.pack(side=tk.RIGHT, padx=12)
         self.UpdateClock()
 
@@ -647,45 +332,13 @@ class TOMCATC2GUI:
         CardsRow.columnconfigure(1, weight=1)
         CardsRow.columnconfigure(2, weight=1)
         CardsRow.columnconfigure(3, weight=1)
-        self.CardTotal = StatCard(
-            CardsRow,
-            "Total Sessions",
-            0,
-            "⊟",
-            self.Colors["accent"],
-            self.Colors["bg2"],
-            height=70,
-        )
+        self.CardTotal = StatCard(CardsRow, "Total Sessions", 0, "⊟", self.Colors["accent"], self.Colors["bg2"], height=70)
         self.CardTotal.grid(row=0, column=0, sticky="nsew", padx=(0, 6), pady=4)
-        self.CardTomcat = StatCard(
-            CardsRow,
-            "TOMCAT",
-            0,
-            "◉",
-            self.Colors["green"],
-            self.Colors["bg2"],
-            height=70,
-        )
+        self.CardTomcat = StatCard(CardsRow, "TOMCAT", 0, "◉", self.Colors["green"], self.Colors["bg2"], height=70)
         self.CardTomcat.grid(row=0, column=1, sticky="nsew", padx=6, pady=4)
-        self.CardMeter = StatCard(
-            CardsRow,
-            "Meterpreter",
-            0,
-            "◎",
-            self.Colors["purple"],
-            self.Colors["bg2"],
-            height=70,
-        )
+        self.CardMeter = StatCard(CardsRow, "Meterpreter", 0, "◎", self.Colors["purple"], self.Colors["bg2"], height=70)
         self.CardMeter.grid(row=0, column=2, sticky="nsew", padx=6, pady=4)
-        self.CardShell = StatCard(
-            CardsRow,
-            "Reverse Shell",
-            0,
-            "◈",
-            self.Colors["orange"],
-            self.Colors["bg2"],
-            height=70,
-        )
+        self.CardShell = StatCard(CardsRow, "Reverse Shell", 0, "◈", self.Colors["orange"], self.Colors["bg2"], height=70)
         self.CardShell.grid(row=0, column=3, sticky="nsew", padx=(6, 0), pady=4)
         MiddleRow = tk.Frame(Page, bg=self.Colors["bg"])
         MiddleRow.pack(fill=tk.BOTH, expand=True, pady=8)
@@ -694,38 +347,13 @@ class TOMCATC2GUI:
         MiddleRow.rowconfigure(0, weight=1)
         GraphFrame = tk.Frame(MiddleRow, bg=self.Colors["bg2"])
         GraphFrame.grid(row=0, column=0, sticky="nsew", padx=(0, 6))
-        tk.Label(
-            GraphFrame,
-            text="  SESSION ACTIVITY",
-            font=("Segoe UI", 9, "bold"),
-            fg=self.Colors["text2"],
-            bg=self.Colors["bg2"],
-            anchor="w",
-        ).pack(fill=tk.X, pady=(10, 0), padx=4)
+        tk.Label(GraphFrame, text="  SESSION ACTIVITY", font=("Segoe UI", 9, "bold"), fg=self.Colors["text2"], bg=self.Colors["bg2"], anchor="w").pack(fill=tk.X, pady=(10, 0), padx=4)
         self.ActivityGraph = ActivityGraph(GraphFrame, self.Colors, height=180)
         self.ActivityGraph.pack(fill=tk.BOTH, expand=True, padx=8, pady=8)
         RecentFrame = tk.Frame(MiddleRow, bg=self.Colors["bg2"])
         RecentFrame.grid(row=0, column=1, sticky="nsew", padx=(6, 0))
-        tk.Label(
-            RecentFrame,
-            text="  RECENT EVENTS",
-            font=("Segoe UI", 9, "bold"),
-            fg=self.Colors["text2"],
-            bg=self.Colors["bg2"],
-            anchor="w",
-        ).pack(fill=tk.X, pady=(10, 0), padx=4)
-        self.RecentEventsText = tk.Text(
-            RecentFrame,
-            bg=self.Colors["bg2"],
-            fg=self.Colors["text2"],
-            font=("Consolas", 8),
-            relief="sunken",
-            padx=12,
-            pady=8,
-            wrap=tk.WORD,
-            state=tk.DISABLED,
-            cursor="arrow",
-        )
+        tk.Label(RecentFrame, text="  RECENT EVENTS", font=("Segoe UI", 9, "bold"), fg=self.Colors["text2"], bg=self.Colors["bg2"], anchor="w").pack(fill=tk.X, pady=(10, 0), padx=4)
+        self.RecentEventsText = tk.Text(RecentFrame, bg=self.Colors["bg2"], fg=self.Colors["text2"], font=("Consolas", 8), relief="sunken", padx=12, pady=8, wrap=tk.WORD, state=tk.DISABLED, cursor="arrow")
         self.RecentEventsText.pack(fill=tk.BOTH, expand=True, padx=4, pady=(4, 8))
         self.RecentEventsText.tag_configure("green", foreground=self.Colors["green"])
         self.RecentEventsText.tag_configure("red", foreground=self.Colors["red"])
@@ -739,68 +367,27 @@ class TOMCATC2GUI:
         Toolbar.pack(fill=tk.X, pady=(12, 8))
         SearchFrame = tk.Frame(Toolbar, bg=self.Colors["bg3"], padx=8, pady=4)
         SearchFrame.pack(side=tk.LEFT)
-        tk.Label(
-            SearchFrame,
-            text="🔍",
-            font=("Segoe UI", 9),
-            fg=self.Colors["text3"],
-            bg=self.Colors["bg3"],
-        ).pack(side=tk.LEFT)
+        tk.Label(SearchFrame, text="🔍", font=("Segoe UI", 9), fg=self.Colors["text3"], bg=self.Colors["bg3"]).pack(side=tk.LEFT)
         self.SearchVar = tk.StringVar()
         self.SearchVar.trace_add("write", lambda *A: self.FilterSessions())
-        SearchEntry = tk.Entry(
-            SearchFrame,
-            textvariable=self.SearchVar,
-            font=("Segoe UI", 9),
-            bg=self.Colors["bg3"],
-            fg=self.Colors["text"],
-            insertbackground=self.Colors["text"],
-            relief="sunken",
-            width=25,
-            bd=0,
-        )
+        SearchEntry = tk.Entry(SearchFrame, textvariable=self.SearchVar, font=("Segoe UI", 9), bg=self.Colors["bg3"], fg=self.Colors["text"], insertbackground=self.Colors["text"], relief="sunken", width=25, bd=0)
         SearchEntry.pack(side=tk.LEFT, padx=(4, 0))
         BtnFrame = tk.Frame(Toolbar, bg=self.Colors["bg"])
         BtnFrame.pack(side=tk.RIGHT)
-        ttk.Button(
-            BtnFrame,
-            text="⟳ Refresh",
-            style="Flat.TButton",
-            command=self.RefreshSessions,
-        ).pack(side=tk.LEFT, padx=(0, 4))
-        ttk.Button(
-            BtnFrame,
-            text="▶ Execute",
-            style="Accent.TButton",
-            command=self.ExecuteCommand,
-        ).pack(side=tk.LEFT, padx=(0, 4))
-        ttk.Button(
-            BtnFrame, text="⊘ Kill", style="Danger.TButton", command=self.KillSession
-        ).pack(side=tk.LEFT)
+        ttk.Button(BtnFrame, text="⟳ Refresh", style="Flat.TButton", command=self.RefreshSessions).pack(side=tk.LEFT, padx=(0, 4))
+        ttk.Button(BtnFrame, text="▶ Execute", style="Accent.TButton", command=self.ExecuteCommand).pack(side=tk.LEFT, padx=(0, 4))
+        ttk.Button(BtnFrame, text="⊘ Kill", style="Danger.TButton", command=self.KillSession).pack(side=tk.LEFT)
         ContentRow = tk.Frame(Page, bg=self.Colors["bg"])
         ContentRow.pack(fill=tk.BOTH, expand=True)
         TreeContainer = tk.Frame(ContentRow, bg=self.Colors["bg2"])
         TreeContainer.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 8))
         Cols = ("ID", "Type", "Name", "IP", "OS", "User", "Host", "Joined")
-        self.SessionTree = ttk.Treeview(
-            TreeContainer, columns=Cols, show="headings", height=15
-        )
-        Widths = {
-            "ID": 45,
-            "Type": 80,
-            "Name": 110,
-            "IP": 110,
-            "OS": 90,
-            "User": 80,
-            "Host": 90,
-            "Joined": 130,
-        }
+        self.SessionTree = ttk.Treeview(TreeContainer, columns=Cols, show="headings", height=15)
+        Widths = {"ID": 45, "Type": 80, "Name": 110, "IP": 110, "OS": 90, "User": 80, "Host": 90, "Joined": 130}
         for C in Cols:
             self.SessionTree.heading(C, text=C, anchor="w")
             self.SessionTree.column(C, width=Widths.get(C, 80), anchor="w", minwidth=40)
-        Scroll = ttk.Scrollbar(
-            TreeContainer, orient=tk.VERTICAL, command=self.SessionTree.yview
-        )
+        Scroll = ttk.Scrollbar(TreeContainer, orient=tk.VERTICAL, command=self.SessionTree.yview)
         self.SessionTree.configure(yscrollcommand=Scroll.set)
         self.SessionTree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         Scroll.pack(side=tk.RIGHT, fill=tk.Y)
@@ -810,153 +397,50 @@ class TOMCATC2GUI:
         self.DetailPanel = tk.Frame(ContentRow, bg=self.Colors["bg2"], width=250)
         self.DetailPanel.pack(side=tk.RIGHT, fill=tk.Y)
         self.DetailPanel.pack_propagate(False)
-        tk.Label(
-            self.DetailPanel,
-            text="SESSION DETAILS",
-            font=("Segoe UI", 9, "bold"),
-            fg=self.Colors["text2"],
-            bg=self.Colors["bg2"],
-        ).pack(fill=tk.X, padx=12, pady=(12, 8))
-        tk.Frame(self.DetailPanel, bg=self.Colors["border"], height=1).pack(
-            fill=tk.X, padx=12
-        )
+        tk.Label(self.DetailPanel, text="SESSION DETAILS", font=("Segoe UI", 9, "bold"), fg=self.Colors["text2"], bg=self.Colors["bg2"]).pack(fill=tk.X, padx=12, pady=(12, 8))
+        tk.Frame(self.DetailPanel, bg=self.Colors["border"], height=1).pack(fill=tk.X, padx=12)
         self.DetailContent = tk.Frame(self.DetailPanel, bg=self.Colors["bg2"])
         self.DetailContent.pack(fill=tk.BOTH, expand=True, padx=12, pady=8)
         self.DetailLabels = {}
-        DetailFields = [
-            "ID",
-            "Type",
-            "Agent",
-            "IP Address",
-            "OS",
-            "Username",
-            "Hostname",
-            "Joined At",
-        ]
+        DetailFields = ["ID", "Type", "Agent", "IP Address", "OS", "Username", "Hostname", "Joined At"]
         for Field in DetailFields:
             Wrapper = tk.Frame(self.DetailContent, bg=self.Colors["bg2"])
             Wrapper.pack(fill=tk.X, pady=3)
-            tk.Label(
-                Wrapper,
-                text=Field,
-                font=("Segoe UI", 8),
-                fg=self.Colors["text3"],
-                bg=self.Colors["bg2"],
-            ).pack(anchor="w")
-            ValLabel = tk.Label(
-                Wrapper,
-                text="—",
-                font=("Segoe UI", 9),
-                fg=self.Colors["text"],
-                bg=self.Colors["bg2"],
-            )
+            tk.Label(Wrapper, text=Field, font=("Segoe UI", 8), fg=self.Colors["text3"], bg=self.Colors["bg2"]).pack(anchor="w")
+            ValLabel = tk.Label(Wrapper, text="—", font=("Segoe UI", 9), fg=self.Colors["text"], bg=self.Colors["bg2"])
             ValLabel.pack(anchor="w")
             self.DetailLabels[Field] = ValLabel
         DetailBtnFrame = tk.Frame(self.DetailPanel, bg=self.Colors["bg2"])
         DetailBtnFrame.pack(fill=tk.X, padx=12, pady=(0, 12))
-        ttk.Button(
-            DetailBtnFrame,
-            text="▶ Execute",
-            style="Accent.TButton",
-            command=self.ExecuteCommand,
-        ).pack(fill=tk.X, pady=(0, 4))
-        ttk.Button(
-            DetailBtnFrame,
-            text="⊘ Kill",
-            style="Danger.TButton",
-            command=self.KillSession,
-        ).pack(fill=tk.X)
-        self.SessionContextMenu = tk.Menu(
-            self.Root,
-            tearoff=0,
-            bg=self.Colors["bg3"],
-            fg=self.Colors["text"],
-            activebackground=self.Colors["accent"],
-            activeforeground="#fff",
-            font=("Segoe UI", 9),
-        )
-        self.SessionContextMenu.add_command(
-            label="▶ Execute Command", command=self.ExecuteCommand
-        )
-        self.SessionContextMenu.add_command(
-            label="⊳ Open Terminal", command=lambda: self.OpenTerminalForSession()
-        )
+        ttk.Button(DetailBtnFrame, text="▶ Execute", style="Accent.TButton", command=self.ExecuteCommand).pack(fill=tk.X, pady=(0, 4))
+        ttk.Button(DetailBtnFrame, text="⊘ Kill", style="Danger.TButton", command=self.KillSession).pack(fill=tk.X)
+        self.SessionContextMenu = tk.Menu(self.Root, tearoff=0, bg=self.Colors["bg3"], fg=self.Colors["text"], activebackground=self.Colors["accent"], activeforeground="#fff", font=("Segoe UI", 9))
+        self.SessionContextMenu.add_command(label="▶ Execute Command", command=self.ExecuteCommand)
+        self.SessionContextMenu.add_command(label="⊳ Open Terminal", command=lambda: self.OpenTerminalForSession())
         self.SessionContextMenu.add_separator()
-        self.SessionContextMenu.add_command(
-            label="⟳ Refresh", command=self.RefreshSessions
-        )
+        self.SessionContextMenu.add_command(label="⟳ Refresh", command=self.RefreshSessions)
         self.SessionContextMenu.add_separator()
-        self.SessionContextMenu.add_command(
-            label="⊘ Kill Session", command=self.KillSession
-        )
+        self.SessionContextMenu.add_command(label="⊘ Kill Session", command=self.KillSession)
 
     def BuildTerminalPage(self):
         Page = tk.Frame(self.ContentArea, bg=self.Colors["bg"])
         self.PageFrames["terminal"] = Page
         TopSection = tk.Frame(Page, bg=self.Colors["bg"])
         TopSection.pack(fill=tk.X, pady=(12, 8))
-        tk.Label(
-            TopSection,
-            text="Session ID:",
-            font=("Segoe UI", 9),
-            fg=self.Colors["text2"],
-            bg=self.Colors["bg"],
-        ).pack(side=tk.LEFT)
-        self.TermSessionEntry = tk.Entry(
-            TopSection,
-            width=8,
-            font=("Consolas", 10),
-            bg=self.Colors["bg3"],
-            fg=self.Colors["text"],
-            insertbackground=self.Colors["text"],
-            relief="sunken",
-        )
+        tk.Label(TopSection, text="Session ID:", font=("Segoe UI", 9), fg=self.Colors["text2"], bg=self.Colors["bg"]).pack(side=tk.LEFT)
+        self.TermSessionEntry = tk.Entry(TopSection, width=8, font=("Consolas", 10), bg=self.Colors["bg3"], fg=self.Colors["text"], insertbackground=self.Colors["text"], relief="sunken")
         self.TermSessionEntry.pack(side=tk.LEFT, padx=(6, 12), ipady=3)
-        ttk.Button(
-            TopSection, text="Clear", style="Ghost.TButton", command=self.ClearTerminal
-        ).pack(side=tk.RIGHT)
-        ttk.Button(
-            TopSection,
-            text="Export",
-            style="Ghost.TButton",
-            command=self.ExportTerminal,
-        ).pack(side=tk.RIGHT, padx=(0, 4))
+        ttk.Button(TopSection, text="Clear", style="Ghost.TButton", command=self.ClearTerminal).pack(side=tk.RIGHT)
+        ttk.Button(TopSection, text="Export", style="Ghost.TButton", command=self.ExportTerminal).pack(side=tk.RIGHT, padx=(0, 4))
         TerminalFrame = tk.Frame(Page, bg=self.Colors["bg3"], bd=0)
         TerminalFrame.pack(fill=tk.BOTH, expand=True)
         TermHeader = tk.Frame(TerminalFrame, bg="#1a1e24", height=28)
         TermHeader.pack(fill=tk.X)
         TermHeader.pack_propagate(False)
-        tk.Label(
-            TermHeader,
-            text="  ● ● ●",
-            font=("Segoe UI", 8),
-            fg=self.Colors["text3"],
-            bg="#1a1e24",
-        ).pack(side=tk.LEFT, padx=4)
-        tk.Label(
-            TermHeader,
-            text="TOMCAT C2 Terminal",
-            font=("Segoe UI", 8),
-            fg=self.Colors["text3"],
-            bg="#1a1e24",
-        ).pack(side=tk.LEFT, padx=8)
-        self.TerminalOutput = tk.Text(
-            TerminalFrame,
-            bg="#0c1018",
-            fg=self.Colors["green"],
-            font=("Consolas", 10),
-            relief="sunken",
-            padx=12,
-            pady=8,
-            wrap=tk.WORD,
-            state=tk.DISABLED,
-            cursor="arrow",
-            selectbackground=self.Colors["accent"],
-            selectforeground="#fff",
-        )
-        TermScroll = ttk.Scrollbar(
-            TerminalFrame, orient=tk.VERTICAL, command=self.TerminalOutput.yview
-        )
+        tk.Label(TermHeader, text="  ● ● ●", font=("Segoe UI", 8), fg=self.Colors["text3"], bg="#1a1e24").pack(side=tk.LEFT, padx=4)
+        tk.Label(TermHeader, text="TOMCAT C2 Terminal", font=("Segoe UI", 8), fg=self.Colors["text3"], bg="#1a1e24").pack(side=tk.LEFT, padx=8)
+        self.TerminalOutput = tk.Text(TerminalFrame, bg="#0c1018", fg=self.Colors["green"], font=("Consolas", 10), relief="sunken", padx=12, pady=8, wrap=tk.WORD, state=tk.DISABLED, cursor="arrow", selectbackground=self.Colors["accent"], selectforeground="#fff")
+        TermScroll = ttk.Scrollbar(TerminalFrame, orient=tk.VERTICAL, command=self.TerminalOutput.yview)
         self.TerminalOutput.configure(yscrollcommand=TermScroll.set)
         self.TerminalOutput.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         TermScroll.pack(side=tk.RIGHT, fill=tk.Y)
@@ -966,31 +450,13 @@ class TOMCATC2GUI:
         self.TerminalOutput.tag_configure("system", foreground=self.Colors["yellow"])
         InputFrame = tk.Frame(Page, bg=self.Colors["bg3"])
         InputFrame.pack(fill=tk.X, pady=(4, 0))
-        tk.Label(
-            InputFrame,
-            text=" ❯",
-            font=("Consolas", 11, "bold"),
-            fg=self.Colors["accent"],
-            bg=self.Colors["bg3"],
-        ).pack(side=tk.LEFT, padx=(8, 0))
-        self.TerminalInput = tk.Entry(
-            InputFrame,
-            font=("Consolas", 10),
-            bg=self.Colors["bg3"],
-            fg=self.Colors["text"],
-            insertbackground=self.Colors["green"],
-            relief="sunken",
-        )
+        tk.Label(InputFrame, text=" ❯", font=("Consolas", 11, "bold"), fg=self.Colors["accent"], bg=self.Colors["bg3"]).pack(side=tk.LEFT, padx=(8, 0))
+        self.TerminalInput = tk.Entry(InputFrame, font=("Consolas", 10), bg=self.Colors["bg3"], fg=self.Colors["text"], insertbackground=self.Colors["green"], relief="sunken")
         self.TerminalInput.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=4, ipady=8)
         self.TerminalInput.bind("<Return>", self.OnTerminalSubmit)
         self.TerminalInput.bind("<Up>", self.OnHistoryUp)
         self.TerminalInput.bind("<Down>", self.OnHistoryDown)
-        ttk.Button(
-            InputFrame,
-            text="Send",
-            style="Accent.TButton",
-            command=lambda: self.OnTerminalSubmit(None),
-        ).pack(side=tk.RIGHT, padx=6, pady=4)
+        ttk.Button(InputFrame, text="Send", style="Accent.TButton", command=lambda: self.OnTerminalSubmit(None)).pack(side=tk.RIGHT, padx=6, pady=4)
 
     def BuildLogsPage(self):
         Page = tk.Frame(self.ContentArea, bg=self.Colors["bg"])
@@ -998,49 +464,13 @@ class TOMCATC2GUI:
         Toolbar = tk.Frame(Page, bg=self.Colors["bg"])
         Toolbar.pack(fill=tk.X, pady=(12, 8))
         self.LogFilterVar = tk.StringVar(value="all")
-        FilterOptions = [
-            ("All", "all"),
-            ("Success", "success"),
-            ("Errors", "error"),
-            ("Warnings", "warning"),
-            ("Info", "info"),
-        ]
+        FilterOptions = [("All", "all"), ("Success", "success"), ("Errors", "error"), ("Warnings", "warning"), ("Info", "info")]
         for Label, Val in FilterOptions:
-            Rb = tk.Radiobutton(
-                Toolbar,
-                text=Label,
-                variable=self.LogFilterVar,
-                value=Val,
-                font=("Segoe UI", 8),
-                fg=self.Colors["text2"],
-                bg=self.Colors["bg"],
-                selectcolor=self.Colors["bg3"],
-                activebackground=self.Colors["bg"],
-                activeforeground=self.Colors["accent"],
-                indicatoron=0,
-                padx=10,
-                pady=4,
-                relief="sunken",
-                bd=0,
-                command=self.ApplyLogFilter,
-            )
+            Rb = tk.Radiobutton(Toolbar, text=Label, variable=self.LogFilterVar, value=Val, font=("Segoe UI", 8), fg=self.Colors["text2"], bg=self.Colors["bg"], selectcolor=self.Colors["bg3"], activebackground=self.Colors["bg"], activeforeground=self.Colors["accent"], indicatoron=0, padx=10, pady=4, relief="sunken", bd=0, command=self.ApplyLogFilter)
             Rb.pack(side=tk.LEFT, padx=(0, 2))
-        ttk.Button(
-            Toolbar, text="Export", style="Ghost.TButton", command=self.ExportLogs
-        ).pack(side=tk.RIGHT, padx=(4, 0))
-        ttk.Button(
-            Toolbar, text="Clear", style="Ghost.TButton", command=self.ClearLogs
-        ).pack(side=tk.RIGHT)
-        self.LogText = scrolledtext.ScrolledText(
-            Page,
-            bg="#0c1018",
-            fg=self.Colors["text"],
-            font=("Consolas", 9),
-            relief="sunken",
-            padx=12,
-            pady=8,
-            wrap=tk.WORD,
-        )
+        ttk.Button(Toolbar, text="Export", style="Ghost.TButton", command=self.ExportLogs).pack(side=tk.RIGHT, padx=(4, 0))
+        ttk.Button(Toolbar, text="Clear", style="Ghost.TButton", command=self.ClearLogs).pack(side=tk.RIGHT)
+        self.LogText = scrolledtext.ScrolledText(Page, bg="#0c1018", fg=self.Colors["text"], font=("Consolas", 9), relief="sunken", padx=12, pady=8, wrap=tk.WORD)
         self.LogText.pack(fill=tk.BOTH, expand=True)
         self.LogText.tag_configure("success", foreground=self.Colors["green"])
         self.LogText.tag_configure("error", foreground=self.Colors["red"])
@@ -1061,129 +491,45 @@ class TOMCATC2GUI:
         ScrollCanvas.pack(fill=tk.BOTH, expand=True)
         Inner = tk.Frame(ScrollCanvas, bg=self.Colors["bg"])
         ScrollCanvas.create_window((0, 0), window=Inner, anchor="nw")
-        Inner.bind(
-            "<Configure>",
-            lambda E: ScrollCanvas.configure(scrollregion=ScrollCanvas.bbox("all")),
-        )
+        Inner.bind("<Configure>", lambda E: ScrollCanvas.configure(scrollregion=ScrollCanvas.bbox("all")))
         SettingsCard = tk.Frame(Inner, bg=self.Colors["bg2"])
         SettingsCard.pack(fill=tk.X, pady=(12, 8))
-        tk.Label(
-            SettingsCard,
-            text="Server Configuration",
-            font=("Segoe UI", 11, "bold"),
-            fg=self.Colors["text"],
-            bg=self.Colors["bg2"],
-        ).pack(anchor="w", padx=16, pady=(16, 12))
-        tk.Frame(SettingsCard, bg=self.Colors["border"], height=1).pack(
-            fill=tk.X, padx=16
-        )
+        tk.Label(SettingsCard, text="Server Configuration", font=("Segoe UI", 11, "bold"), fg=self.Colors["text"], bg=self.Colors["bg2"]).pack(anchor="w", padx=16, pady=(16, 12))
+        tk.Frame(SettingsCard, bg=self.Colors["border"], height=1).pack(fill=tk.X, padx=16)
         FieldsFrame = tk.Frame(SettingsCard, bg=self.Colors["bg2"])
         FieldsFrame.pack(fill=tk.X, padx=16, pady=12)
-        SettingsFields = [
-            ("Host", "0.0.0.0"),
-            ("Port", "4444"),
-            ("Max Sessions", "100"),
-            ("Timeout (s)", "30"),
-        ]
+        SettingsFields = [("Host", "0.0.0.0"), ("Port", "4444"), ("Max Sessions", "100"), ("Timeout (s)", "30")]
         self.SettingsEntries = {}
         for Label, Default in SettingsFields:
             Row = tk.Frame(FieldsFrame, bg=self.Colors["bg2"])
             Row.pack(fill=tk.X, pady=4)
-            tk.Label(
-                Row,
-                text=Label,
-                font=("Segoe UI", 9),
-                fg=self.Colors["text2"],
-                bg=self.Colors["bg2"],
-                width=15,
-                anchor="w",
-            ).pack(side=tk.LEFT)
-            Entry = tk.Entry(
-                Row,
-                font=("Segoe UI", 9),
-                bg=self.Colors["bg3"],
-                fg=self.Colors["text"],
-                insertbackground=self.Colors["text"],
-                relief="sunken",
-                width=30,
-            )
+            tk.Label(Row, text=Label, font=("Segoe UI", 9), fg=self.Colors["text2"], bg=self.Colors["bg2"], width=15, anchor="w").pack(side=tk.LEFT)
+            Entry = tk.Entry(Row, font=("Segoe UI", 9), bg=self.Colors["bg3"], fg=self.Colors["text"], insertbackground=self.Colors["text"], relief="sunken", width=30)
             Entry.pack(side=tk.LEFT, padx=(8, 0), ipady=4)
             Entry.insert(0, Default)
             self.SettingsEntries[Label] = Entry
         SecurityCard = tk.Frame(Inner, bg=self.Colors["bg2"])
         SecurityCard.pack(fill=tk.X, pady=8)
-        tk.Label(
-            SecurityCard,
-            text="Security",
-            font=("Segoe UI", 11, "bold"),
-            fg=self.Colors["text"],
-            bg=self.Colors["bg2"],
-        ).pack(anchor="w", padx=16, pady=(16, 12))
-        tk.Frame(SecurityCard, bg=self.Colors["border"], height=1).pack(
-            fill=tk.X, padx=16
-        )
+        tk.Label(SecurityCard, text="Security", font=("Segoe UI", 11, "bold"), fg=self.Colors["text"], bg=self.Colors["bg2"]).pack(anchor="w", padx=16, pady=(16, 12))
+        tk.Frame(SecurityCard, bg=self.Colors["border"], height=1).pack(fill=tk.X, padx=16)
         SecurityInner = tk.Frame(SecurityCard, bg=self.Colors["bg2"])
         SecurityInner.pack(fill=tk.X, padx=16, pady=12)
         self.MtlsVar = tk.BooleanVar(value=False)
-        tk.Checkbutton(
-            SecurityInner,
-            text="Enable mTLS",
-            variable=self.MtlsVar,
-            font=("Segoe UI", 9),
-            fg=self.Colors["text"],
-            bg=self.Colors["bg2"],
-            selectcolor=self.Colors["bg3"],
-            activebackground=self.Colors["bg2"],
-            activeforeground=self.Colors["accent"],
-        ).pack(anchor="w", pady=2)
+        tk.Checkbutton(SecurityInner, text="Enable mTLS", variable=self.MtlsVar, font=("Segoe UI", 9), fg=self.Colors["text"], bg=self.Colors["bg2"], selectcolor=self.Colors["bg3"], activebackground=self.Colors["bg2"], activeforeground=self.Colors["accent"]).pack(anchor="w", pady=2)
         self.MeterVar = tk.BooleanVar(value=False)
-        tk.Checkbutton(
-            SecurityInner,
-            text="Meterpreter Mode",
-            variable=self.MeterVar,
-            font=("Segoe UI", 9),
-            fg=self.Colors["text"],
-            bg=self.Colors["bg2"],
-            selectcolor=self.Colors["bg3"],
-            activebackground=self.Colors["bg2"],
-            activeforeground=self.Colors["accent"],
-        ).pack(anchor="w", pady=2)
+        tk.Checkbutton(SecurityInner, text="Meterpreter Mode", variable=self.MeterVar, font=("Segoe UI", 9), fg=self.Colors["text"], bg=self.Colors["bg2"], selectcolor=self.Colors["bg3"], activebackground=self.Colors["bg2"], activeforeground=self.Colors["accent"]).pack(anchor="w", pady=2)
         AboutCard = tk.Frame(Inner, bg=self.Colors["bg2"])
         AboutCard.pack(fill=tk.X, pady=8)
-        tk.Label(
-            AboutCard,
-            text="About",
-            font=("Segoe UI", 11, "bold"),
-            fg=self.Colors["text"],
-            bg=self.Colors["bg2"],
-        ).pack(anchor="w", padx=16, pady=(16, 12))
+        tk.Label(AboutCard, text="About", font=("Segoe UI", 11, "bold"), fg=self.Colors["text"], bg=self.Colors["bg2"]).pack(anchor="w", padx=16, pady=(16, 12))
         tk.Frame(AboutCard, bg=self.Colors["border"], height=1).pack(fill=tk.X, padx=16)
         AboutInner = tk.Frame(AboutCard, bg=self.Colors["bg2"])
         AboutInner.pack(fill=tk.X, padx=16, pady=12)
-        AboutInfo = [
-            ("Framework", "TOMCAT C2 V2"),
-            ("Author", "MatrixTM26"),
-            ("GitHub", "MatrixTM26"),
-        ]
+        AboutInfo = [("Framework", "TOMCAT C2 V2"), ("Author", "MatrixTM26"), ("GitHub", "MatrixTM26")]
         for Label, Value in AboutInfo:
             Row = tk.Frame(AboutInner, bg=self.Colors["bg2"])
             Row.pack(fill=tk.X, pady=2)
-            tk.Label(
-                Row,
-                text=Label,
-                font=("Segoe UI", 9),
-                fg=self.Colors["text3"],
-                bg=self.Colors["bg2"],
-                width=12,
-                anchor="w",
-            ).pack(side=tk.LEFT)
-            tk.Label(
-                Row,
-                text=Value,
-                font=("Segoe UI", 9),
-                fg=self.Colors["text"],
-                bg=self.Colors["bg2"],
-            ).pack(side=tk.LEFT)
+            tk.Label(Row, text=Label, font=("Segoe UI", 9), fg=self.Colors["text3"], bg=self.Colors["bg2"], width=12, anchor="w").pack(side=tk.LEFT)
+            tk.Label(Row, text=Value, font=("Segoe UI", 9), fg=self.Colors["text"], bg=self.Colors["bg2"]).pack(side=tk.LEFT)
 
     def GetSessionById(self, SessionId):
         if hasattr(self.Server, "GetSession"):
@@ -1236,12 +582,7 @@ class TOMCATC2GUI:
     def InsertRecentEvent(self, Entry, Tag):
         try:
             self.RecentEventsText.config(state=tk.NORMAL)
-            TagMap = {
-                "success": "green",
-                "error": "red",
-                "info": "blue",
-                "warning": "yellow",
-            }
+            TagMap = {"success": "green", "error": "red", "info": "blue", "warning": "yellow"}
             TagName = TagMap.get(Tag, "blue")
             self.RecentEventsText.insert(tk.END, Entry, TagName)
             self.RecentEventsText.see(tk.END)
@@ -1268,21 +609,12 @@ class TOMCATC2GUI:
                 self.AddLog(f"[*] Mode: {Data['Mode']}")
             if Data.get("Key", "N/A") != "N/A":
                 self.AddLog(f"[*] Key: {Data['Key'][:32]}...")
-            self.Root.after(
-                0,
-                lambda: self.StatusLabel.config(
-                    text="● Running", foreground=self.Colors["green"]
-                ),
-            )
-            self.Root.after(
-                0, lambda: self.SidebarStatusDot.config(fg=self.Colors["green"])
-            )
+            self.Root.after(0, lambda: self.StatusLabel.config(text="● Running", foreground=self.Colors["green"]))
+            self.Root.after(0, lambda: self.SidebarStatusDot.config(fg=self.Colors["green"]))
             self.Root.after(0, lambda: self.SidebarStatusText.config(text="Online"))
             self.Toast.Show("Server started successfully", "success")
         elif EventType == "AgentConnected":
-            self.AddLog(
-                f"[+] [{Data.get('Type', 'UNKNOWN')}] Session #{Data['ID']}: {Data['AgentName']} ({Data['OS']})"
-            )
+            self.AddLog(f"[+] [{Data.get('Type', 'UNKNOWN')}] Session #{Data['ID']}: {Data['AgentName']} ({Data['OS']})")
             self.Root.after(0, self.RefreshSessions)
             self.Toast.Show(f"New session: {Data['AgentName']}", "success")
         elif EventType == "AgentDisconnected":
@@ -1296,21 +628,12 @@ class TOMCATC2GUI:
             self.AddLog(f"[!] Error: {Data['Message']}")
             self.Toast.Show(f"Error: {Data['Message']}", "error")
 
-    def StartServer(
-        self, Host="0.0.0.0", Port=4444, UseMTLS=False, MeterpreterMode=False
-    ):
+    def StartServer(self, Host="0.0.0.0", Port=4444, UseMTLS=False, MeterpreterMode=False):
         try:
             if MeterpreterMode:
-                from lib.core.Systems.MultiProtocolServer import (
-                    MultiProtocolServer as TOMCATC2SERVER,
-                )
+                from lib.core.Systems.MultiProtocolServer import MultiProtocolServer as TOMCATC2SERVER
 
-                self.Server = TOMCATC2SERVER(
-                    Host=Host,
-                    Port=Port,
-                    UseMTLS=UseMTLS,
-                    MeterpreterMode=MeterpreterMode,
-                )
+                self.Server = TOMCATC2SERVER(Host=Host, Port=Port, UseMTLS=UseMTLS, MeterpreterMode=MeterpreterMode)
             else:
                 from lib.core.Systems.Server import TOMCATC2SERVER
 
@@ -1322,9 +645,7 @@ class TOMCATC2GUI:
                 messagebox.showerror("Error", f"Failed to start server: {Message}")
                 return False
             self.ServerStartTime = time.time()
-            AcceptThread = threading.Thread(
-                target=self.Server.AcceptConnections, daemon=True
-            )
+            AcceptThread = threading.Thread(target=self.Server.AcceptConnections, daemon=True)
             AcceptThread.start()
             self.Server.AcceptThread = AcceptThread
             threading.Thread(target=self.UpdateLoop, daemon=True).start()
@@ -1342,9 +663,7 @@ class TOMCATC2GUI:
                     UptimeStr = f"{U // 3600:02d}:{(U % 3600) // 60:02d}:{U % 60:02d}"
                     Sessions = self.FetchSessions()
                     Count = len(Sessions)
-                    self.Root.after(
-                        0, lambda u=UptimeStr, c=Count: self.UpdateStatusBar(u, c)
-                    )
+                    self.Root.after(0, lambda u=UptimeStr, c=Count: self.UpdateStatusBar(u, c))
                     self.Root.after(0, lambda c=Count: self.ActivityGraph.AddPoint(c))
                     self.Root.after(0, lambda s=Sessions: self.UpdateDashboardCards(s))
                     self.Root.after(0, lambda s=Sessions: self.UpdateStatsPage(s))
@@ -1383,122 +702,49 @@ class TOMCATC2GUI:
         Row1.columnconfigure(1, weight=1)
         TypeCard = tk.Frame(Row1, bg=self.Colors["bg2"])
         TypeCard.grid(row=0, column=0, sticky="nsew", padx=(0, 4))
-        tk.Label(
-            TypeCard,
-            text="SESSION TYPES",
-            font=("Segoe UI", 9, "bold"),
-            fg=self.Colors["text2"],
-            bg=self.Colors["bg2"],
-        ).pack(anchor="w", padx=16, pady=(12, 8))
+        tk.Label(TypeCard, text="SESSION TYPES", font=("Segoe UI", 9, "bold"), fg=self.Colors["text2"], bg=self.Colors["bg2"]).pack(anchor="w", padx=16, pady=(12, 8))
         tk.Frame(TypeCard, bg=self.Colors["border"], height=1).pack(fill=tk.X, padx=16)
         TypeInner = tk.Frame(TypeCard, bg=self.Colors["bg2"])
         TypeInner.pack(fill=tk.X, padx=16, pady=12)
-        TypeColors = {
-            "TOMCAT": self.Colors["green"],
-            "METERPRETER": self.Colors["purple"],
-            "REVERSE_SHELL": self.Colors["orange"],
-        }
+        TypeColors = {"TOMCAT": self.Colors["green"], "METERPRETER": self.Colors["purple"], "REVERSE_SHELL": self.Colors["orange"]}
         for T, C in TypeCount.items():
             Row = tk.Frame(TypeInner, bg=self.Colors["bg2"])
             Row.pack(fill=tk.X, pady=3)
-            tk.Label(
-                Row,
-                text=T,
-                font=("Segoe UI", 9),
-                fg=TypeColors.get(T, self.Colors["text2"]),
-                bg=self.Colors["bg2"],
-                width=16,
-                anchor="w",
-            ).pack(side=tk.LEFT)
+            tk.Label(Row, text=T, font=("Segoe UI", 9), fg=TypeColors.get(T, self.Colors["text2"]), bg=self.Colors["bg2"], width=16, anchor="w").pack(side=tk.LEFT)
             BarBg = tk.Frame(Row, bg=self.Colors["bg3"], height=8)
             BarBg.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(8, 8))
             Pct = C / max(Total, 1)
-            BarFill = tk.Frame(
-                BarBg,
-                bg=TypeColors.get(T, self.Colors["accent"]),
-                height=8,
-                width=max(1, int(200 * Pct)),
-            )
+            BarFill = tk.Frame(BarBg, bg=TypeColors.get(T, self.Colors["accent"]), height=8, width=max(1, int(200 * Pct)))
             BarFill.place(x=0, y=0, relheight=1)
-            tk.Label(
-                Row,
-                text=str(C),
-                font=("Segoe UI", 9, "bold"),
-                fg=self.Colors["text"],
-                bg=self.Colors["bg2"],
-                width=4,
-            ).pack(side=tk.RIGHT)
+            tk.Label(Row, text=str(C), font=("Segoe UI", 9, "bold"), fg=self.Colors["text"], bg=self.Colors["bg2"], width=4).pack(side=tk.RIGHT)
         OsCard = tk.Frame(Row1, bg=self.Colors["bg2"])
         OsCard.grid(row=0, column=1, sticky="nsew", padx=(4, 0))
-        tk.Label(
-            OsCard,
-            text="OPERATING SYSTEMS",
-            font=("Segoe UI", 9, "bold"),
-            fg=self.Colors["text2"],
-            bg=self.Colors["bg2"],
-        ).pack(anchor="w", padx=16, pady=(12, 8))
+        tk.Label(OsCard, text="OPERATING SYSTEMS", font=("Segoe UI", 9, "bold"), fg=self.Colors["text2"], bg=self.Colors["bg2"]).pack(anchor="w", padx=16, pady=(12, 8))
         tk.Frame(OsCard, bg=self.Colors["border"], height=1).pack(fill=tk.X, padx=16)
         OsInner = tk.Frame(OsCard, bg=self.Colors["bg2"])
         OsInner.pack(fill=tk.X, padx=16, pady=12)
         for O, C in OsCount.items():
             Row = tk.Frame(OsInner, bg=self.Colors["bg2"])
             Row.pack(fill=tk.X, pady=3)
-            tk.Label(
-                Row,
-                text=O,
-                font=("Segoe UI", 9),
-                fg=self.Colors["text2"],
-                bg=self.Colors["bg2"],
-                width=16,
-                anchor="w",
-            ).pack(side=tk.LEFT)
+            tk.Label(Row, text=O, font=("Segoe UI", 9), fg=self.Colors["text2"], bg=self.Colors["bg2"], width=16, anchor="w").pack(side=tk.LEFT)
             BarBg = tk.Frame(Row, bg=self.Colors["bg3"], height=8)
             BarBg.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(8, 8))
             Pct = C / max(Total, 1)
-            BarFill = tk.Frame(
-                BarBg, bg=self.Colors["accent"], height=8, width=max(1, int(200 * Pct))
-            )
+            BarFill = tk.Frame(BarBg, bg=self.Colors["accent"], height=8, width=max(1, int(200 * Pct)))
             BarFill.place(x=0, y=0, relheight=1)
-            tk.Label(
-                Row,
-                text=str(C),
-                font=("Segoe UI", 9, "bold"),
-                fg=self.Colors["text"],
-                bg=self.Colors["bg2"],
-                width=4,
-            ).pack(side=tk.RIGHT)
+            tk.Label(Row, text=str(C), font=("Segoe UI", 9, "bold"), fg=self.Colors["text"], bg=self.Colors["bg2"], width=4).pack(side=tk.RIGHT)
         DetailCard = tk.Frame(self.StatsContainer, bg=self.Colors["bg2"])
         DetailCard.pack(fill=tk.BOTH, expand=True, pady=(0, 0))
-        tk.Label(
-            DetailCard,
-            text="ALL SESSIONS",
-            font=("Segoe UI", 9, "bold"),
-            fg=self.Colors["text2"],
-            bg=self.Colors["bg2"],
-        ).pack(anchor="w", padx=16, pady=(12, 8))
-        tk.Frame(DetailCard, bg=self.Colors["border"], height=1).pack(
-            fill=tk.X, padx=16
-        )
-        DetailText = tk.Text(
-            DetailCard,
-            bg=self.Colors["bg2"],
-            fg=self.Colors["text"],
-            font=("Consolas", 9),
-            relief="sunken",
-            padx=16,
-            pady=8,
-            wrap=tk.WORD,
-        )
+        tk.Label(DetailCard, text="ALL SESSIONS", font=("Segoe UI", 9, "bold"), fg=self.Colors["text2"], bg=self.Colors["bg2"]).pack(anchor="w", padx=16, pady=(12, 8))
+        tk.Frame(DetailCard, bg=self.Colors["border"], height=1).pack(fill=tk.X, padx=16)
+        DetailText = tk.Text(DetailCard, bg=self.Colors["bg2"], fg=self.Colors["text"], font=("Consolas", 9), relief="sunken", padx=16, pady=8, wrap=tk.WORD)
         DetailText.pack(fill=tk.BOTH, expand=True)
         if Sessions:
             Header = f"  {'ID':>3}  {'Type':<14}  {'Agent':<14}  {'IP':<16}  {'OS':<10}  {'User@Host'}\n"
             DetailText.insert(tk.END, Header)
             DetailText.insert(tk.END, f"  {'─' * 80}\n")
             for S in Sessions:
-                DetailText.insert(
-                    tk.END,
-                    f"  #{S['ID']:>3}  [{S.get('Type', 'TOMCAT'):<12}]  {S['AgentName']:<14}  {S['AgentIP']:<16}  {S['OS']:<10}  {S['User']}@{S['Hostname']}\n",
-                )
+                DetailText.insert(tk.END, f"  #{S['ID']:>3}  [{S.get('Type', 'TOMCAT'):<12}]  {S['AgentName']:<14}  {S['AgentIP']:<16}  {S['OS']:<10}  {S['User']}@{S['Hostname']}\n")
         else:
             DetailText.insert(tk.END, "  No active sessions\n")
         DetailText.config(state=tk.DISABLED)
@@ -1515,20 +761,7 @@ class TOMCATC2GUI:
                 Searchable = f"{S['ID']} {S.get('Type', '')} {S['AgentName']} {S['AgentIP']} {S['OS']} {S['User']} {S['Hostname']}".lower()
                 if FilterText not in Searchable:
                     continue
-            self.SessionTree.insert(
-                "",
-                tk.END,
-                values=(
-                    S["ID"],
-                    S.get("Type", "TOMCAT"),
-                    S["AgentName"],
-                    S["AgentIP"],
-                    S["OS"],
-                    S["User"],
-                    S["Hostname"],
-                    S["JoinedAt"],
-                ),
-            )
+            self.SessionTree.insert("", tk.END, values=(S["ID"], S.get("Type", "TOMCAT"), S["AgentName"], S["AgentIP"], S["OS"], S["User"], S["Hostname"], S["JoinedAt"]))
 
     def FilterSessions(self):
         self.RefreshSessions()
@@ -1540,16 +773,7 @@ class TOMCATC2GUI:
         Values = self.SessionTree.item(Sel[0])["values"]
         if len(Values) < 8:
             return
-        Mapping = {
-            "ID": str(Values[0]),
-            "Type": str(Values[1]),
-            "Agent": str(Values[2]),
-            "IP Address": str(Values[3]),
-            "OS": str(Values[4]),
-            "Username": str(Values[5]),
-            "Hostname": str(Values[6]),
-            "Joined At": str(Values[7]),
-        }
+        Mapping = {"ID": str(Values[0]), "Type": str(Values[1]), "Agent": str(Values[2]), "IP Address": str(Values[3]), "OS": str(Values[4]), "Username": str(Values[5]), "Hostname": str(Values[6]), "Joined At": str(Values[7])}
         for Field, Value in Mapping.items():
             if Field in self.DetailLabels:
                 self.DetailLabels[Field].config(text=Value)
@@ -1586,38 +810,12 @@ class TOMCATC2GUI:
         HeaderFrame = tk.Frame(Win, bg=self.Colors["bg2"], height=48)
         HeaderFrame.pack(fill=tk.X)
         HeaderFrame.pack_propagate(False)
-        tk.Label(
-            HeaderFrame,
-            text=f"⊟ Session #{Sid}",
-            font=("Segoe UI", 11, "bold"),
-            fg=self.Colors["accent"],
-            bg=self.Colors["bg2"],
-        ).pack(side=tk.LEFT, padx=16, pady=10)
-        tk.Label(
-            HeaderFrame,
-            text=AgentName,
-            font=("Segoe UI", 9),
-            fg=self.Colors["text2"],
-            bg=self.Colors["bg2"],
-        ).pack(side=tk.LEFT, pady=10)
+        tk.Label(HeaderFrame, text=f"⊟ Session #{Sid}", font=("Segoe UI", 11, "bold"), fg=self.Colors["accent"], bg=self.Colors["bg2"]).pack(side=tk.LEFT, padx=16, pady=10)
+        tk.Label(HeaderFrame, text=AgentName, font=("Segoe UI", 9), fg=self.Colors["text2"], bg=self.Colors["bg2"]).pack(side=tk.LEFT, pady=10)
         OutputFrame = tk.Frame(Win, bg=self.Colors["bg"])
         OutputFrame.pack(fill=tk.BOTH, expand=True, padx=12, pady=(8, 0))
-        OutputText = tk.Text(
-            OutputFrame,
-            bg="#0c1018",
-            fg=self.Colors["green"],
-            font=("Consolas", 10),
-            relief="sunken",
-            padx=12,
-            pady=8,
-            wrap=tk.WORD,
-            state=tk.DISABLED,
-            selectbackground=self.Colors["accent"],
-            selectforeground="#fff",
-        )
-        OutputScroll = ttk.Scrollbar(
-            OutputFrame, orient=tk.VERTICAL, command=OutputText.yview
-        )
+        OutputText = tk.Text(OutputFrame, bg="#0c1018", fg=self.Colors["green"], font=("Consolas", 10), relief="sunken", padx=12, pady=8, wrap=tk.WORD, state=tk.DISABLED, selectbackground=self.Colors["accent"], selectforeground="#fff")
+        OutputScroll = ttk.Scrollbar(OutputFrame, orient=tk.VERTICAL, command=OutputText.yview)
         OutputText.configure(yscrollcommand=OutputScroll.set)
         OutputText.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         OutputScroll.pack(side=tk.RIGHT, fill=tk.Y)
@@ -1626,21 +824,8 @@ class TOMCATC2GUI:
         OutputText.tag_configure("success", foreground=self.Colors["green"])
         InputFrame = tk.Frame(Win, bg=self.Colors["bg3"])
         InputFrame.pack(fill=tk.X, padx=12, pady=(4, 12))
-        tk.Label(
-            InputFrame,
-            text=" ❯",
-            font=("Consolas", 11, "bold"),
-            fg=self.Colors["accent"],
-            bg=self.Colors["bg3"],
-        ).pack(side=tk.LEFT, padx=(8, 0))
-        CmdEntry = tk.Entry(
-            InputFrame,
-            font=("Consolas", 10),
-            bg=self.Colors["bg3"],
-            fg=self.Colors["text"],
-            insertbackground=self.Colors["green"],
-            relief="sunken",
-        )
+        tk.Label(InputFrame, text=" ❯", font=("Consolas", 11, "bold"), fg=self.Colors["accent"], bg=self.Colors["bg3"]).pack(side=tk.LEFT, padx=(8, 0))
+        CmdEntry = tk.Entry(InputFrame, font=("Consolas", 10), bg=self.Colors["bg3"], fg=self.Colors["text"], insertbackground=self.Colors["green"], relief="sunken")
         CmdEntry.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=4, ipady=8)
         CmdEntry.focus_set()
         WinHistory = []
@@ -1694,20 +879,7 @@ class TOMCATC2GUI:
         CmdEntry.bind("<Return>", lambda E: RunCmd())
         CmdEntry.bind("<Up>", WinHistUp)
         CmdEntry.bind("<Down>", WinHistDown)
-        tk.Button(
-            InputFrame,
-            text="Run",
-            font=("Segoe UI", 9, "bold"),
-            bg=self.Colors["accent"],
-            fg="#fff",
-            relief="sunken",
-            padx=16,
-            pady=6,
-            command=RunCmd,
-            cursor="hand2",
-            activebackground="#1f6feb",
-            activeforeground="#fff",
-        ).pack(side=tk.RIGHT, padx=(0, 6), pady=4)
+        tk.Button(InputFrame, text="Run", font=("Segoe UI", 9, "bold"), bg=self.Colors["accent"], fg="#fff", relief="sunken", padx=16, pady=6, command=RunCmd, cursor="hand2", activebackground="#1f6feb", activeforeground="#fff").pack(side=tk.RIGHT, padx=(0, 6), pady=4)
 
     def OnTerminalSubmit(self, Event):
         SidStr = self.TermSessionEntry.get().strip()
@@ -1736,19 +908,13 @@ class TOMCATC2GUI:
             try:
                 Ok, Res = self.Server.ExecuteCommand(Sid, Cmd)
                 if Ok:
-                    self.Root.after(
-                        0, lambda: self.TerminalWrite(f"{Res}\n\n", "success")
-                    )
+                    self.Root.after(0, lambda: self.TerminalWrite(f"{Res}\n\n", "success"))
                     self.AddLog(f"[<] #{Sid}: OK")
                 else:
-                    self.Root.after(
-                        0, lambda: self.TerminalWrite(f"Error: {Res}\n\n", "error")
-                    )
+                    self.Root.after(0, lambda: self.TerminalWrite(f"Error: {Res}\n\n", "error"))
                     self.AddLog(f"[<] #{Sid}: FAIL")
             except Exception as e:
-                self.Root.after(
-                    0, lambda: self.TerminalWrite(f"Exception: {e}\n\n", "error")
-                )
+                self.Root.after(0, lambda: self.TerminalWrite(f"Exception: {e}\n\n", "error"))
                 self.AddLog(f"[!] #{Sid}: {e}")
 
         threading.Thread(target=ExecAsync, daemon=True).start()
@@ -1784,9 +950,7 @@ class TOMCATC2GUI:
         Item = self.SessionTree.item(Sel[0])["values"]
         Sid = int(Item[0])
         Name = str(Item[2])
-        if not messagebox.askyesno(
-            "Confirm Kill", f"Terminate session #{Sid} ({Name})?"
-        ):
+        if not messagebox.askyesno("Confirm Kill", f"Terminate session #{Sid} ({Name})?"):
             return
         self.AddLog(f"[*] Killing #{Sid} ({Name})...")
         if hasattr(self.Server, "RemoveSession"):
@@ -1808,11 +972,7 @@ class TOMCATC2GUI:
         self.TerminalOutput.config(state=tk.DISABLED)
 
     def ExportTerminal(self):
-        FilePath = filedialog.asksaveasfilename(
-            defaultextension=".txt",
-            filetypes=[("Text Files", "*.txt"), ("All Files", "*.*")],
-            title="Export Terminal Output",
-        )
+        FilePath = filedialog.asksaveasfilename(defaultextension=".txt", filetypes=[("Text Files", "*.txt"), ("All Files", "*.*")], title="Export Terminal Output")
         if not FilePath:
             return
         try:
@@ -1830,15 +990,7 @@ class TOMCATC2GUI:
         self.Toast.Show("Logs cleared", "info")
 
     def ExportLogs(self):
-        FilePath = filedialog.asksaveasfilename(
-            defaultextension=".log",
-            filetypes=[
-                ("Log Files", "*.log"),
-                ("Text Files", "*.txt"),
-                ("All Files", "*.*"),
-            ],
-            title="Export Logs",
-        )
+        FilePath = filedialog.asksaveasfilename(defaultextension=".log", filetypes=[("Log Files", "*.log"), ("Text Files", "*.txt"), ("All Files", "*.*")], title="Export Logs")
         if not FilePath:
             return
         try:
@@ -1853,12 +1005,7 @@ class TOMCATC2GUI:
     def ApplyLogFilter(self):
         FilterVal = self.LogFilterVar.get()
         self.LogText.delete("1.0", tk.END)
-        TagMap = {
-            "success": "[+]",
-            "error": "[!]",
-            "warning": "[*]",
-            "info": "[>]",
-        }
+        TagMap = {"success": "[+]", "error": "[!]", "warning": "[*]", "info": "[>]"}
         for Entry in self.Logs:
             if FilterVal == "all":
                 Tag = None
@@ -1883,11 +1030,7 @@ class TOMCATC2GUI:
                 Marker = TagMap.get(FilterVal, "")
                 ExtraMarker = "[-]" if FilterVal == "error" else ""
                 ExtraMarker2 = "[<]" if FilterVal == "info" else ""
-                if (
-                    Marker in Entry
-                    or (ExtraMarker and ExtraMarker in Entry)
-                    or (ExtraMarker2 and ExtraMarker2 in Entry)
-                ):
+                if Marker in Entry or (ExtraMarker and ExtraMarker in Entry) or (ExtraMarker2 and ExtraMarker2 in Entry):
                     try:
                         TsEnd = Entry.index("]") + 1
                         self.LogText.insert(tk.END, Entry[: TsEnd + 1], "timestamp")

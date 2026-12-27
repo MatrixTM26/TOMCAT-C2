@@ -383,20 +383,12 @@ body {
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(
-        circle at 80% 50%,
-        rgba(45, 212, 160, 0.12) 0%,
-        transparent 60%
-    );
+    background: radial-gradient(circle at 80% 50%, rgba(45, 212, 160, 0.12) 0%, transparent 60%);
     pointer-events: none;
 }
 
 [data-theme="light"] .toggle-track::before {
-    background: radial-gradient(
-        circle at 20% 50%,
-        rgba(255, 255, 255, 0.3) 0%,
-        transparent 60%
-    );
+    background: radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.3) 0%, transparent 60%);
 }
 
 .toggle-thumb {

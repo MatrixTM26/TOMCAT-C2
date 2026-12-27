@@ -38,16 +38,7 @@ class AUTHBanner:
 
 class TBanner:
     def Logo():
-        quote = [
-            "                             ♠️ Access Denied? Watch Me ♠️                      ",
-            "                      ♠️ Encrypt Your Fear, Decrypt Your Power ♠️               ",
-            "                           ♠️ Peace Was Never An Options ♠️                     ",
-            "                                ♠️ TRICK OR TRAPPED ♠️                          ",
-            "                     ♠️ Boys Life In Peace, But Man Want A War! ♠️              ",
-            "                            ♠️ Break - Breach - Dominate ♠️                     ",
-            "                              ♠️ Ghost In Your Machine ♠️                       ",
-            "                               ♠️ Hunt. Hack. Conquer ♠️                        ",
-        ]
+        quote = ["                             ♠️ Access Denied? Watch Me ♠️                      ", "                      ♠️ Encrypt Your Fear, Decrypt Your Power ♠️               ", "                           ♠️ Peace Was Never An Options ♠️                     ", "                                ♠️ TRICK OR TRAPPED ♠️                          ", "                     ♠️ Boys Life In Peace, But Man Want A War! ♠️              ", "                            ♠️ Break - Breach - Dominate ♠️                     ", "                              ♠️ Ghost In Your Machine ♠️                       ", "                               ♠️ Hunt. Hack. Conquer ♠️                        "]
         msg = random.choice(quote)
         Banner = f"""
         {TMColor.bold}
