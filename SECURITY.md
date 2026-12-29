@@ -1,21 +1,13 @@
 # Security Policy
 
-## Supported Versions
-
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
-
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
-
 ## Reporting a Vulnerability
 
-Use this section to tell people how to report a vulnerability.
+Please report suspected security vulnerabilities privately rather than through public issues, discussions, or pull requests. Use GitHub's private vulnerability reporting feature for this repository when available, or contact the maintainers at [COSTACT](mailto:anonymous.matrixtm26.dev@gmail.com).
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Include the affected release or commit, relevant environment details, the potential impact, and a concise description sufficient to assess the report. Do not include real credentials, private data, or details about systems you do not own or have explicit authorization to test.
+
+## Response
+
+The maintainers will review reports and coordinate any investigation, fix, and disclosure with the reporter as practical. Response and remediation timing depends on severity, reproducibility, and project capacity. Please allow time for a fix before sharing vulnerability details publicly.
+
+<p align="center">Copyright &copy;2023-2026 MatrixTM26 &middot; All Rights Reserved</p>
